@@ -18,7 +18,7 @@ Technischer Test: Eine Testseite prüft Kamera, Standort und Karte. Die User Sto
 
 ```sh
 npm ci              # Pakete installieren
-npx expo login      # einmalig anmelden
+npx expo login --no-browser   # einmalig anmelden, im Codespace ohne Browser
 npm run tunnel      # Entwicklungsserver mit Tunnel starten
 ```
 
