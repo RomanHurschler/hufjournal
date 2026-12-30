@@ -7,7 +7,10 @@
     "icon": "./assets/images/icon.png",
     "scheme": "hufjournal",
     "userInterfaceStyle": "light",
-    "platforms": ["ios", "android"],
+    "platforms": [
+      "ios",
+      "android"
+    ],
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
@@ -39,7 +42,8 @@
         {
           "locationWhenInUsePermission": "HufJournal braucht den Standort, um den Ort eines Moments zu speichern."
         }
-      ]
+      ],
+      "expo-sqlite"
     ],
     "experiments": {
       "typedRoutes": true
