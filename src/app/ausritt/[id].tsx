@@ -1,8 +1,9 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { farben } from '@/components/farben';
-import { Knopf } from '@/components/Knopf';
+import { Karte } from '@/components/Karte';
+import { KopfKnopf, Knopf } from '@/components/Knopf';
 import { LeerHinweis } from '@/components/LeerHinweis';
 import { MomentKarte } from '@/components/MomentKarte';
 import { entwurfAusAusritt } from '@/domain/ausritt';
@@ -27,55 +28,75 @@ export default function AusrittDetail() {
       eintragLoeschen(id);
     } catch (fehler) {
       console.warn('Ausritt löschen:', fehler);
-      Alert.alert('Nicht gelöscht', 'Der Ausritt konnte nicht gelöscht werden. Bitte erneut versuchen.');
+      Alert.alert(
+        'Nicht gelöscht',
+        'Der Ausritt konnte nicht gelöscht werden. Bitte erneut versuchen.',
+      );
       return;
     }
     router.back();
   }
 
   function handleLoeschen() {
-    Alert.alert('Ausritt löschen?', 'Der Ausritt, seine Momente und Fotos werden endgültig gelöscht.', [
-      { text: 'Abbrechen', style: 'cancel' },
-      { text: 'Löschen', style: 'destructive', onPress: loeschen },
-    ]);
+    Alert.alert(
+      'Ausritt löschen?',
+      'Der Ausritt, seine Momente und Fotos werden endgültig gelöscht.',
+      [
+        { text: 'Abbrechen', style: 'cancel' },
+        { text: 'Löschen', style: 'destructive', onPress: loeschen },
+      ],
+    );
   }
+
+  const angaben: [string, string][] = [
+    ['Datum', formatiereDatum(ausritt.datum)],
+    ['Startzeit', `${ausritt.startzeit} Uhr`],
+    ['Dauer', `${ausritt.dauerMin} Minuten`],
+  ];
+  // Freiwillige Angaben nur zeigen, wenn sie ausgefüllt sind.
+  if (ausritt.gangarten.length > 0) {
+    angaben.push(['Gangarten', ausritt.gangarten.map((g) => gangarten[g]).join(', ')]);
+  }
+  if (ausritt.boden) angaben.push(['Boden', boeden[ausritt.boden]]);
+  if (ausritt.verhalten) angaben.push(['Verhalten', verhaltensarten[ausritt.verhalten]]);
 
   return (
     <ScrollView contentContainerStyle={styles.inhalt}>
-      <View style={styles.angaben}>
-        <Text style={styles.name} accessibilityRole="header">
-          {eintragTitel(ausritt)}
-        </Text>
-        <Text style={styles.text}>
-          {formatiereDatum(ausritt.datum)}, {ausritt.startzeit} Uhr, {ausritt.dauerMin} Minuten
-        </Text>
-        {/* Freiwillige Angaben nur zeigen, wenn sie ausgefüllt sind. */}
-        {ausritt.gangarten.length > 0 && (
-          <Text style={styles.text}>
-            Gangarten: {ausritt.gangarten.map((g) => gangarten[g]).join(', ')}
-          </Text>
-        )}
-        {ausritt.boden && <Text style={styles.text}>Boden: {boeden[ausritt.boden]}</Text>}
-        {ausritt.verhalten && (
-          <Text style={styles.text}>Verhalten: {verhaltensarten[ausritt.verhalten]}</Text>
-        )}
-        {ausritt.notiz !== '' && <Text style={styles.text}>Notiz: {ausritt.notiz}</Text>}
-      </View>
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <KopfKnopf
+              text="Bearbeiten"
+              onPress={() => ausrittOeffnen(entwurfAusAusritt(ausritt))}
+            />
+          ),
+        }}
+      />
+      <Karte titel={eintragTitel(ausritt)}>
+        <View style={styles.angaben}>
+          {angaben.map(([label, wert]) => (
+            <View key={label} style={styles.zeile} accessible>
+              <Text style={styles.label}>{label}</Text>
+              <Text style={styles.wert}>{wert}</Text>
+            </View>
+          ))}
+        </View>
+        {ausritt.notiz !== '' && <Text style={styles.notiz}>{ausritt.notiz}</Text>}
+      </Karte>
 
       <Text style={styles.titel} accessibilityRole="header">
         Momente
       </Text>
       {ausritt.momente.length === 0 ? (
-        <Text style={styles.text}>Zu diesem Ausritt gibt es keine Momente.</Text>
+        <Text style={styles.label}>Zu diesem Ausritt gibt es keine Momente.</Text>
       ) : (
-        ausritt.momente.map((moment) => <MomentKarte key={moment.id} moment={moment} />)
+        ausritt.momente.map((moment) => (
+          <Karte key={moment.id}>
+            <MomentKarte moment={moment} />
+          </Karte>
+        ))
       )}
 
-      <Knopf
-        text="Ausritt bearbeiten"
-        art="neben"
-        onPress={() => ausrittOeffnen(entwurfAusAusritt(ausritt))}
-      />
       <Knopf text="Ausritt löschen" art="gefahr" onPress={handleLoeschen} />
     </ScrollView>
   );
@@ -83,8 +104,10 @@ export default function AusrittDetail() {
 
 const styles = StyleSheet.create({
   inhalt: { padding: 16, paddingBottom: 48, gap: 16 },
-  angaben: { gap: 6 },
-  name: { fontSize: 24, fontWeight: '700', color: farben.text },
-  titel: { fontSize: 20, fontWeight: '600', color: farben.text },
-  text: { fontSize: 17, color: farben.text },
+  angaben: { gap: 8 },
+  zeile: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16 },
+  label: { flexGrow: 1, fontSize: 16, color: farben.textGedaempft },
+  wert: { fontSize: 16, fontWeight: '600', color: farben.text },
+  notiz: { fontSize: 16, color: farben.text },
+  titel: { marginTop: 8, fontSize: 20, fontWeight: '700', color: farben.text },
 });

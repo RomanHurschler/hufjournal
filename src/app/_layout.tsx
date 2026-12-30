@@ -42,7 +42,8 @@ function Navigation() {
       screenOptions={{
         // Neue iOS-Versionen machen die Kopfzeile sonst durchsichtig und schieben den Inhalt darunter.
         headerTransparent: false,
-        headerStyle: { backgroundColor: farben.flaeche },
+        headerStyle: { backgroundColor: farben.hintergrund },
+        headerShadowVisible: false,
         headerTintColor: farben.akzent,
         headerTitleStyle: { color: farben.text },
         contentStyle: { backgroundColor: farben.hintergrund },

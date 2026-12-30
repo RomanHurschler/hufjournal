@@ -10,8 +10,7 @@ export type PferdFehler = { name?: string; geburtsjahr?: string };
 export type PferdAngaben = { name: string; rasse: string | null; geburtsjahr: number | null };
 
 export type PferdPruefung =
-  | { gueltig: true; angaben: PferdAngaben }
-  | { gueltig: false; fehler: PferdFehler };
+  { gueltig: true; angaben: PferdAngaben } | { gueltig: false; fehler: PferdFehler };
 
 /** Prüft die Eingaben (1.1, 1.2) und wandelt sie in saubere Werte um. */
 export function pruefePferd(
@@ -62,13 +61,10 @@ export type EintragEingaben = {
 export type EintragFehler = { art?: string; datum?: string; dauer?: string; faelligAm?: string };
 
 // Omit entfernt Felder aus einem Typ. id und pferdId ergänzt der State beim Speichern.
-export type EintragAngaben =
-  | Omit<Training, 'id' | 'pferdId'>
-  | Omit<Pflege, 'id' | 'pferdId'>;
+export type EintragAngaben = Omit<Training, 'id' | 'pferdId'> | Omit<Pflege, 'id' | 'pferdId'>;
 
 export type EintragPruefung =
-  | { gueltig: true; angaben: EintragAngaben }
-  | { gueltig: false; fehler: EintragFehler };
+  { gueltig: true; angaben: EintragAngaben } | { gueltig: false; fehler: EintragFehler };
 
 const DAUER_FEHLER = 'Bitte gib die Dauer in ganzen Minuten ein, z. B. 45.';
 
@@ -129,8 +125,7 @@ export type AusrittFehler = {
 export type AusrittAngaben = Omit<Ausritt, 'wetter'>;
 
 export type AusrittPruefung =
-  | { gueltig: true; angaben: AusrittAngaben }
-  | { gueltig: false; fehler: AusrittFehler };
+  { gueltig: true; angaben: AusrittAngaben } | { gueltig: false; fehler: AusrittFehler };
 
 /** Prüft den Entwurf (4.1) und macht daraus einen Ausritt. */
 export function pruefeAusritt(entwurf: AusrittEntwurf, jetzt = new Date()): AusrittPruefung {
@@ -148,7 +143,8 @@ export function pruefeAusritt(entwurf: AusrittEntwurf, jetzt = new Date()): Ausr
   }
   // Ein angefangener Moment soll nicht unbemerkt verloren gehen.
   if (pruefeMoment(entwurf.neuerMoment) === null) {
-    fehler.neuerMoment = 'Dieser Moment ist noch nicht gespeichert. Speichere oder verwirf ihn zuerst.';
+    fehler.neuerMoment =
+      'Dieser Moment ist noch nicht gespeichert. Speichere oder verwirf ihn zuerst.';
   }
 
   if (dauerMin === null || Object.keys(fehler).length > 0) {

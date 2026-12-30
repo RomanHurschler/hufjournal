@@ -3,9 +3,7 @@ import * as Location from 'expo-location';
 import type { Ort } from '@/domain/typen';
 
 export type StandortErgebnis =
-  | { status: 'gefunden'; ort: Ort }
-  | { status: 'abgelehnt' }
-  | { status: 'fehler' };
+  { status: 'gefunden'; ort: Ort } | { status: 'abgelehnt' } | { status: 'fehler' };
 
 // Im Wald findet das Handy manchmal lange keinen Standort. Dann geht es ohne Ort weiter.
 const ZEITLIMIT_MS = 15_000;

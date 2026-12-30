@@ -10,6 +10,7 @@ import { standortLesen } from '@/services/standort';
 
 import { farben } from './farben';
 import { FormularFeld } from './FormularFeld';
+import { Karte } from './Karte';
 import { Knopf } from './Knopf';
 
 type MomentErfassenProps = {
@@ -108,10 +109,7 @@ export function MomentErfassen({
   const angefangen = neuerMoment.fotoDatei !== null || neuerMoment.notiz !== '';
 
   return (
-    <View style={styles.bereich}>
-      <Text style={styles.titel} accessibilityRole="header">
-        Neuer Moment
-      </Text>
+    <Karte titel="Neuer Moment">
       {neuerMoment.fotoDatei && (
         <Image
           source={{ uri: fotoPfad(neuerMoment.fotoDatei) }}
@@ -123,11 +121,12 @@ export function MomentErfassen({
       <Knopf
         text={neuerMoment.fotoDatei ? 'Neues Foto aufnehmen' : 'Foto aufnehmen'}
         art="neben"
+        symbol="camera"
         gesperrt={gesperrt}
         onPress={handleFoto}
       />
       <FormularFeld
-        label="Notiz zum Moment"
+        label="Notiz"
         value={neuerMoment.notiz}
         onChangeText={(notiz) => onAendern({ notiz })}
         editable={!gesperrt}
@@ -143,7 +142,13 @@ export function MomentErfassen({
           accessibilityLabel="Aktuellen Ort speichern"
         />
       </View>
-      <Knopf text="Moment speichern" gesperrt={gesperrt} onPress={handleSpeichern} />
+      <Knopf
+        text="Moment hinzufügen"
+        art="neben"
+        symbol="plus"
+        gesperrt={gesperrt}
+        onPress={handleSpeichern}
+      />
       {angefangen && (
         <Knopf
           text="Moment verwerfen"
@@ -154,16 +159,14 @@ export function MomentErfassen({
       )}
       {fehler && angefangen && <Text style={styles.fehler}>Fehler: {fehler}</Text>}
       {meldung && <Text style={styles.meldung}>{meldung}</Text>}
-    </View>
+    </Karte>
   );
 }
 
 const styles = StyleSheet.create({
-  bereich: { gap: 12, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: farben.rand },
-  titel: { fontSize: 18, fontWeight: '600', color: farben.text },
-  foto: { width: '100%', height: 200, borderRadius: 8 },
+  foto: { width: '100%', height: 200, borderRadius: 12 },
   schalter: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
-  schalterText: { flex: 1, fontSize: 16, color: farben.text },
+  schalterText: { flex: 1, fontSize: 16, fontWeight: '600', color: farben.text },
   fehler: { fontSize: 16, color: farben.gefahr },
   meldung: { fontSize: 16, color: farben.text },
 });

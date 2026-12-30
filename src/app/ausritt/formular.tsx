@@ -1,11 +1,13 @@
 import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { AccessibilityInfo, Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Alert, ScrollView, StyleSheet, Text } from 'react-native';
 
+import { Aufklappbar } from '@/components/Aufklappbar';
 import { AuswahlChips, MehrfachChips } from '@/components/AuswahlChips';
 import { DatumFeld } from '@/components/DatumFeld';
 import { farben } from '@/components/farben';
 import { FormularFeld } from '@/components/FormularFeld';
+import { Karte } from '@/components/Karte';
 import { Knopf } from '@/components/Knopf';
 import { LeerHinweis } from '@/components/LeerHinweis';
 import { MomentErfassen } from '@/components/MomentErfassen';
@@ -136,22 +138,20 @@ export default function AusrittFormular() {
           Ausritt gespeichert hast.
         </Text>
       ) : (
-        <Text style={styles.text}>
-          Deine Eingaben werden laufend als Entwurf gesichert. Du kannst die App unterwegs
-          schliessen.
-        </Text>
+        <Text style={styles.hinweis}>Alles wird laufend als Entwurf gesichert.</Text>
       )}
 
-      <Text style={styles.titel} accessibilityRole="header">
-        Momente
-      </Text>
-      {entwurf.momente.map((moment) => (
-        <MomentKarte
-          key={moment.id}
-          moment={moment}
-          onEntfernen={() => handleMomentEntfernen(moment.id)}
-        />
-      ))}
+      {entwurf.momente.length > 0 && (
+        <Karte titel={`Momente (${entwurf.momente.length})`}>
+          {entwurf.momente.map((moment) => (
+            <MomentKarte
+              key={moment.id}
+              moment={moment}
+              onEntfernen={() => handleMomentEntfernen(moment.id)}
+            />
+          ))}
+        </Karte>
+      )}
       <MomentErfassen
         neuerMoment={entwurf.neuerMoment}
         // Beim späteren Bearbeiten ist man meist nicht mehr am Ort des Moments.
@@ -168,79 +168,79 @@ export default function AusrittFormular() {
         fehler={fehler.neuerMoment}
       />
 
-      <Text style={styles.titel} accessibilityRole="header">
-        Angaben zum Ausritt
-      </Text>
-      <DatumFeld
-        label="Datum (Pflicht)"
-        wert={entwurf.datum}
-        onChange={(datum) => aendern({ datum })}
-        maximum={heute()}
-        fehler={fehler.datum}
-      />
-      <ZeitFeld
-        label="Startzeit (Pflicht)"
-        wert={entwurf.startzeit}
-        onChange={(startzeit) => aendern({ startzeit })}
-        fehler={fehler.startzeit}
-      />
-      <FormularFeld
-        label="Dauer in Minuten"
-        pflicht
-        value={entwurf.dauer}
-        onChangeText={(dauer) => aendern({ dauer })}
-        fehler={fehler.dauer}
-        keyboardType="number-pad"
-        maxLength={4}
-      />
+      <Karte titel="Zeit und Dauer">
+        <DatumFeld
+          label="Datum"
+          wert={entwurf.datum}
+          onChange={(datum) => aendern({ datum })}
+          maximum={heute()}
+          fehler={fehler.datum}
+        />
+        <ZeitFeld
+          label="Startzeit"
+          wert={entwurf.startzeit}
+          onChange={(startzeit) => aendern({ startzeit })}
+          fehler={fehler.startzeit}
+        />
+        <FormularFeld
+          label="Dauer in Minuten"
+          pflicht
+          value={entwurf.dauer}
+          onChangeText={(dauer) => aendern({ dauer })}
+          fehler={fehler.dauer}
+          keyboardType="number-pad"
+          maxLength={4}
+        />
+      </Karte>
 
-      <View style={styles.gruppe}>
-        <Text style={styles.label}>Startort für das Wetter</Text>
-        <Text style={styles.text}>
-          {entwurf.startort
-            ? 'Startort ist gespeichert.'
-            : 'Freiwillig. Ohne Startort zählt der Ort des ersten Moments.'}
-        </Text>
+      <Aufklappbar titel="Weitere Angaben" hinweis="Route, Gangarten, Boden, Verhalten, Notiz">
+        <FormularFeld
+          label="Routenname"
+          value={entwurf.route}
+          onChangeText={(route) => aendern({ route })}
+        />
+        <MehrfachChips
+          label="Gangarten"
+          optionen={gangarten}
+          werte={entwurf.gangarten}
+          onChange={(werte) => aendern({ gangarten: werte })}
+        />
+        <AuswahlChips
+          label="Boden"
+          optionen={boeden}
+          wert={entwurf.boden}
+          onChange={(boden) => aendern({ boden })}
+          onAbwaehlen={() => aendern({ boden: null })}
+        />
+        <AuswahlChips
+          label="Verhalten"
+          optionen={verhaltensarten}
+          wert={entwurf.verhalten}
+          onChange={(verhalten) => aendern({ verhalten })}
+          onAbwaehlen={() => aendern({ verhalten: null })}
+        />
+        <FormularFeld
+          label="Notiz zum Ausritt"
+          value={entwurf.notiz}
+          onChangeText={(notiz) => aendern({ notiz })}
+          multiline
+        />
+      </Aufklappbar>
+
+      <Aufklappbar
+        titel="Startort"
+        hinweis={entwurf.startort ? 'Gespeichert' : 'Für das Wetter, freiwillig'}
+      >
+        <Text style={styles.text}>Ohne Startort zählt der Ort des ersten Moments.</Text>
         <Knopf
-          text={entwurf.startort ? 'Startort neu bestimmen' : 'Aktuellen Ort als Startort'}
+          text={entwurf.startort ? 'Neu bestimmen' : 'Aktuellen Ort verwenden'}
           art="neben"
+          symbol="map-marker"
           gesperrt={gesperrt}
           onPress={handleStartort}
         />
         {startortMeldung && <Text style={styles.text}>{startortMeldung}</Text>}
-      </View>
-
-      <FormularFeld
-        label="Routenname"
-        value={entwurf.route}
-        onChangeText={(route) => aendern({ route })}
-      />
-      <MehrfachChips
-        label="Gangarten"
-        optionen={gangarten}
-        werte={entwurf.gangarten}
-        onChange={(werte) => aendern({ gangarten: werte })}
-      />
-      <AuswahlChips
-        label="Boden"
-        optionen={boeden}
-        wert={entwurf.boden}
-        onChange={(boden) => aendern({ boden })}
-        onAbwaehlen={() => aendern({ boden: null })}
-      />
-      <AuswahlChips
-        label="Verhalten"
-        optionen={verhaltensarten}
-        wert={entwurf.verhalten}
-        onChange={(verhalten) => aendern({ verhalten })}
-        onAbwaehlen={() => aendern({ verhalten: null })}
-      />
-      <FormularFeld
-        label="Notiz zum Ausritt"
-        value={entwurf.notiz}
-        onChangeText={(notiz) => aendern({ notiz })}
-        multiline
-      />
+      </Aufklappbar>
 
       <Knopf
         text="Ausritt speichern"
@@ -260,10 +260,8 @@ export default function AusrittFormular() {
 }
 
 const styles = StyleSheet.create({
-  inhalt: { padding: 16, paddingBottom: 48, gap: 20 },
-  gruppe: { gap: 8 },
-  titel: { fontSize: 20, fontWeight: '600', color: farben.text },
-  label: { fontSize: 16, fontWeight: '600', color: farben.text },
+  inhalt: { padding: 16, paddingBottom: 48, gap: 16 },
+  hinweis: { fontSize: 15, color: farben.textGedaempft },
   text: { fontSize: 16, color: farben.text },
   warnung: { fontSize: 16, color: farben.gefahr },
 });

@@ -23,7 +23,9 @@ export default function Pferdeuebersicht() {
       renderItem={({ item }) => (
         <ListenKarte
           titel={item.name}
-          untertitel={item.rasse ?? undefined}
+          untertitel={[item.rasse, item.geburtsjahr].filter(Boolean).join(' · ') || undefined}
+          symbol="horse-variant"
+          gross
           bildUri={item.fotoDatei && fotoPfad(item.fotoDatei)}
           faelligkeit={naechsteFaelligkeit(eintraege.filter((e) => e.pferdId === item.id))}
           onPress={() => router.push({ pathname: '/pferd/[id]', params: { id: item.id } })}
@@ -33,24 +35,31 @@ export default function Pferdeuebersicht() {
         entwurf && entwurfPferd ? (
           <ListenKarte
             titel="Offenen Ausritt fortsetzen"
+            symbol="map-marker-path"
             untertitel={`${entwurfPferd.name}, ${formatiereDatum(entwurf.datum)}, ${entwurf.startzeit} Uhr`}
             onPress={() => router.push('/ausritt/formular')}
           />
         ) : entwurfProblem === 'laden' ? (
           <Text style={styles.warnung}>
-            Achtung: Ein angefangener Ausritt konnte nicht gelesen werden. Deine Pferde und
-            Einträge sind nicht betroffen.
+            Achtung: Ein angefangener Ausritt konnte nicht gelesen werden. Deine Pferde und Einträge
+            sind nicht betroffen.
           </Text>
         ) : undefined
       }
       ListEmptyComponent={
         <LeerHinweis
           titel="Noch keine Pferde"
-          text="Tippe auf «+ Pferd erfassen», um dein erstes Pferd anzulegen."
+          symbol="horse-variant"
+          text="Tippe auf «Pferd erfassen», um dein erstes Pferd anzulegen."
         />
       }
       ListFooterComponent={
-        <Knopf text="+ Pferd erfassen" onPress={() => router.push('/pferd/formular')} />
+        <Knopf
+          text="Pferd erfassen"
+          symbol="plus"
+          art={pferde.length === 0 ? 'haupt' : 'neben'}
+          onPress={() => router.push('/pferd/formular')}
+        />
       }
     />
   );

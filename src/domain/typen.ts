@@ -11,12 +11,7 @@ export type Pferd = {
 export type Trainingsart = 'dressur' | 'springen' | 'longe' | 'bodenarbeit' | 'sonstiges';
 
 export type Pflegeart =
-  | 'impfung'
-  | 'tierarzt'
-  | 'hufschmied'
-  | 'entwurmung'
-  | 'zahnkontrolle'
-  | 'sonstiges';
+  'impfung' | 'tierarzt' | 'hufschmied' | 'entwurmung' | 'zahnkontrolle' | 'sonstiges';
 
 // Gemeinsame Angaben aller Einträge.
 type EintragBasis = {

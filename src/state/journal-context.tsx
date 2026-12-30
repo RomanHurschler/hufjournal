@@ -120,9 +120,7 @@ export function JournalProvider({ children }: { children: ReactNode }) {
     try {
       uebernehmen({
         ...alt,
-        pferde: bisher
-          ? alt.pferde.map((p) => (p.id === id ? pferd : p))
-          : [...alt.pferde, pferd],
+        pferde: bisher ? alt.pferde.map((p) => (p.id === id ? pferd : p)) : [...alt.pferde, pferd],
       });
     } catch (fehler) {
       // Nicht gespeichert, also braucht es auch die Kopie des Fotos nicht.

@@ -236,7 +236,7 @@ flowchart TD
 | Schicht | Aufgabe | Beispiele |
 |---|---|---|
 | Ansichten | Anzeigen, Eingaben annehmen | `index.tsx`, `pferd/[id].tsx` |
-| Komponenten | Mehrfach verwendete Bausteine | `FormularFeld`, `AuswahlChips`, `ListenKarte`, `LeerHinweis` |
+| Komponenten | Mehrfach verwendete Bausteine | `Karte`, `FormularFeld`, `AuswahlChips`, `ListenKarte`, `LeerHinweis` |
 | State | Daten für alle Ansichten, Laden und Speichern auslösen | `journal-context.tsx` |
 | Fachlogik | Prüfen und Berechnen, ohne UI | `validierung.ts`, `faelligkeit.ts` |
 | Dienste | Speicher, Fotos, Standort, Wetter | `store.ts`, `fotos.ts`, `standort.ts`, `wetter.ts` |
@@ -287,3 +287,4 @@ flowchart TD
 | 30.12.2026 | Claude Code (Anthropic) | US2 umgesetzt: Formular, Validierung und Liste für Training und Pflege. Logik mit einem Testskript geprüft | _[von Roman ergänzen]_ |
 | 30.12.2026 | Claude Code (Anthropic) | US3 umgesetzt: Berechnung und Anzeige der nächsten Fälligkeit. Logik mit einem Testskript geprüft | _[von Roman ergänzen]_ |
 | 30.12.2026 | Claude Code (Anthropic) | US4 umgesetzt: Ausritt mit Momenten, Foto, Standort und gesichertem Entwurf. Logik mit einem Testskript geprüft | _[von Roman ergänzen]_ |
+| 30.12.2026 | Claude Code (Anthropic) | Oberfläche auf Romans Wunsch übersichtlicher gestaltet: Karten, Symbole, zuklappbare Bereiche | _[von Roman ergänzen]_ |

@@ -1,9 +1,10 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { AccessibilityInfo, Alert, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Alert, Image, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { farben } from '@/components/farben';
 import { FormularFeld } from '@/components/FormularFeld';
+import { Karte } from '@/components/Karte';
 import { Knopf } from '@/components/Knopf';
 import { pruefePferd, type PferdFehler } from '@/domain/validierung';
 import { fotoAufnehmen, fotoPfad } from '@/services/fotos';
@@ -13,7 +14,7 @@ import { useJournal } from '@/state/journal-context';
 export default function PferdFormular() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const { pferde, pferdSpeichern } = useJournal();
+  const { pferde, pferdSpeichern, pferdLoeschen } = useJournal();
   const pferd = pferde.find((p) => p.id === id);
 
   const [name, setName] = useState(pferd?.name ?? '');
@@ -82,6 +83,31 @@ export default function PferdFormular() {
     ]);
   }
 
+  function loeschen(pferdId: string) {
+    try {
+      pferdLoeschen(pferdId);
+    } catch (ursache) {
+      console.warn('Pferd löschen:', ursache);
+      Alert.alert(
+        'Nicht gelöscht',
+        'Das Pferd konnte nicht gelöscht werden. Bitte erneut versuchen.',
+      );
+      return;
+    }
+    router.dismissTo('/');
+  }
+
+  function handleLoeschen(pferdId: string, pferdName: string) {
+    Alert.alert(
+      `${pferdName} löschen?`,
+      'Das Pferd, alle seine Einträge und die Fotos werden endgültig gelöscht.',
+      [
+        { text: 'Abbrechen', style: 'cancel' },
+        { text: 'Löschen', style: 'destructive', onPress: () => loeschen(pferdId) },
+      ],
+    );
+  }
+
   return (
     <ScrollView
       contentContainerStyle={styles.inhalt}
@@ -89,19 +115,26 @@ export default function PferdFormular() {
       automaticallyAdjustKeyboardInsets
     >
       <Stack.Screen options={{ title: id ? 'Pferd bearbeiten' : 'Pferd erfassen' }} />
-      <FormularFeld label="Name" pflicht value={name} onChangeText={setName} fehler={fehler.name} />
-      <FormularFeld label="Rasse" value={rasse} onChangeText={setRasse} />
-      <FormularFeld
-        label="Geburtsjahr"
-        value={geburtsjahr}
-        onChangeText={setGeburtsjahr}
-        fehler={fehler.geburtsjahr}
-        keyboardType="number-pad"
-        maxLength={4}
-      />
+      <Karte>
+        <FormularFeld
+          label="Name"
+          pflicht
+          value={name}
+          onChangeText={setName}
+          fehler={fehler.name}
+        />
+        <FormularFeld label="Rasse" value={rasse} onChangeText={setRasse} />
+        <FormularFeld
+          label="Geburtsjahr"
+          value={geburtsjahr}
+          onChangeText={setGeburtsjahr}
+          fehler={fehler.geburtsjahr}
+          keyboardType="number-pad"
+          maxLength={4}
+        />
+      </Karte>
 
-      <View style={styles.foto}>
-        <Text style={styles.label}>Foto</Text>
+      <Karte titel="Foto">
         {angezeigtesFoto && (
           <Image
             source={{ uri: angezeigtesFoto }}
@@ -113,6 +146,7 @@ export default function PferdFormular() {
         <Knopf
           text={angezeigtesFoto ? 'Neues Foto aufnehmen' : 'Foto aufnehmen'}
           art="neben"
+          symbol="camera"
           gesperrt={kameraOffen}
           onPress={handleFoto}
         />
@@ -124,17 +158,23 @@ export default function PferdFormular() {
             {fotoMeldung}
           </Text>
         )}
-      </View>
+      </Karte>
 
       <Knopf text="Speichern" gesperrt={kameraOffen} onPress={handleSpeichern} />
+      {pferd && (
+        <Knopf
+          text="Pferd löschen"
+          art="gefahr"
+          gesperrt={kameraOffen}
+          onPress={() => handleLoeschen(pferd.id, pferd.name)}
+        />
+      )}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  inhalt: { padding: 16, paddingBottom: 48, gap: 20 },
-  foto: { gap: 10 },
-  label: { fontSize: 16, fontWeight: '600', color: farben.text },
+  inhalt: { padding: 16, paddingBottom: 48, gap: 16 },
   bild: { width: '100%', height: 220, borderRadius: 12 },
   meldung: { fontSize: 16, color: farben.text },
 });

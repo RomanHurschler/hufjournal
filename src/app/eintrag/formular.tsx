@@ -5,6 +5,7 @@ import { AccessibilityInfo, Alert, ScrollView, StyleSheet, View } from 'react-na
 import { AuswahlChips } from '@/components/AuswahlChips';
 import { DatumFeld } from '@/components/DatumFeld';
 import { FormularFeld } from '@/components/FormularFeld';
+import { Karte } from '@/components/Karte';
 import { Knopf } from '@/components/Knopf';
 import { LeerHinweis } from '@/components/LeerHinweis';
 import { pflegearten, trainingsarten } from '@/domain/bezeichnungen';
@@ -106,9 +107,7 @@ export default function EintragFormular() {
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets
     >
-      <Stack.Screen
-        options={{ title: id ? 'Eintrag bearbeiten' : `Eintrag für ${pferd.name}` }}
-      />
+      <Stack.Screen options={{ title: id ? 'Eintrag bearbeiten' : `Eintrag für ${pferd.name}` }} />
 
       {/* Ein bestehender Eintrag behält seinen Typ. */}
       {!eintrag && (
@@ -120,64 +119,71 @@ export default function EintragFormular() {
         />
       )}
 
-      {typ === 'training' ? (
-        <AuswahlChips
-          label="Trainingsart (Pflicht)"
-          optionen={trainingsarten}
-          wert={trainingsart}
-          onChange={setTrainingsart}
-          fehler={fehler.art}
-        />
-      ) : (
-        <AuswahlChips
-          label="Pflegeart (Pflicht)"
-          optionen={pflegearten}
-          wert={pflegeart}
-          onChange={setPflegeart}
-          fehler={fehler.art}
-        />
-      )}
-
-      <DatumFeld
-        label="Datum (Pflicht)"
-        wert={datum}
-        onChange={setDatum}
-        maximum={heute()}
-        fehler={fehler.datum}
-      />
-
-      {typ === 'training' && (
-        <FormularFeld
-          label="Dauer in Minuten"
-          pflicht
-          value={dauer}
-          onChangeText={setDauer}
-          fehler={fehler.dauer}
-          keyboardType="number-pad"
-          maxLength={4}
-        />
-      )}
-
-      {typ === 'pflege' && faelligAm === null && (
-        <Knopf
-          text="Nächstes Datum setzen"
-          art="neben"
-          onPress={() => setFaelligAm(tageSpaeter(datum, 1))}
-        />
-      )}
-      {typ === 'pflege' && faelligAm !== null && (
-        <View style={styles.gruppe}>
-          <DatumFeld
-            label="Nächstes Datum"
-            wert={faelligAm}
-            onChange={setFaelligAm}
-            fehler={fehler.faelligAm}
+      <Karte>
+        {typ === 'training' ? (
+          <AuswahlChips
+            label="Trainingsart (Pflicht)"
+            optionen={trainingsarten}
+            wert={trainingsart}
+            onChange={setTrainingsart}
+            fehler={fehler.art}
           />
-          <Knopf text="Nächstes Datum entfernen" art="neben" onPress={() => setFaelligAm(null)} />
-        </View>
-      )}
+        ) : (
+          <AuswahlChips
+            label="Pflegeart (Pflicht)"
+            optionen={pflegearten}
+            wert={pflegeart}
+            onChange={setPflegeart}
+            fehler={fehler.art}
+          />
+        )}
 
-      <FormularFeld label="Notiz" value={notiz} onChangeText={setNotiz} multiline />
+        <DatumFeld
+          label="Datum (Pflicht)"
+          wert={datum}
+          onChange={setDatum}
+          maximum={heute()}
+          fehler={fehler.datum}
+        />
+
+        {typ === 'training' && (
+          <FormularFeld
+            label="Dauer in Minuten"
+            pflicht
+            value={dauer}
+            onChangeText={setDauer}
+            fehler={fehler.dauer}
+            keyboardType="number-pad"
+            maxLength={4}
+          />
+        )}
+
+        {typ === 'pflege' && faelligAm === null && (
+          <Knopf
+            text="Nächstes Datum setzen"
+            art="neben"
+            symbol="calendar-clock"
+            onPress={() => setFaelligAm(tageSpaeter(datum, 1))}
+          />
+        )}
+        {typ === 'pflege' && faelligAm !== null && (
+          <View style={styles.gruppe}>
+            <DatumFeld
+              label="Nächstes Datum"
+              wert={faelligAm}
+              onChange={setFaelligAm}
+              fehler={fehler.faelligAm}
+            />
+            <Knopf
+              text="Nächstes Datum entfernen"
+              art="gefahr"
+              onPress={() => setFaelligAm(null)}
+            />
+          </View>
+        )}
+
+        <FormularFeld label="Notiz" value={notiz} onChangeText={setNotiz} multiline />
+      </Karte>
 
       <Knopf text="Speichern" onPress={handleSpeichern} />
       {eintrag && (
