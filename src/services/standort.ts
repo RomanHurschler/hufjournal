@@ -1,6 +1,6 @@
 import * as Location from 'expo-location';
 
-export type Ort = { latitude: number; longitude: number };
+import type { Ort } from '@/domain/typen';
 
 export type StandortErgebnis =
   | { status: 'gefunden'; ort: Ort }
