@@ -1,0 +1,15 @@
+{
+  "name": "HufJournal",
+  // Node 24 und TypeScript, mehr braucht Expo im Codespace nicht.
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:4-24-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  // Installiert genau die Versionen aus package-lock.json.
+  "postCreateCommand": "npm ci",
+  "customizations": {
+    "vscode": {
+      "extensions": ["expo.vscode-expo-tools"]
+    }
+  }
+}
