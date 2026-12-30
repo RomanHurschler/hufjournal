@@ -6,7 +6,7 @@ Anforderungen, Datenmodell und Architektur: [docs/Konzept_HufJournal.md](docs/Ko
 
 ## Stand
 
-Technischer Test: Eine Testseite prüft Kamera, Standort und Karte. Die User Stories sind noch nicht umgesetzt.
+US1 (Pferde verwalten) ist umgesetzt. Es folgen US2 bis US6.
 
 ## Voraussetzungen
 
