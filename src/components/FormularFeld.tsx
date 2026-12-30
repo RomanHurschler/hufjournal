@@ -13,7 +13,11 @@ export function FormularFeld({ label, pflicht = false, fehler, ...eingabe }: For
       <TextInput
         {...eingabe}
         accessibilityLabel={fehler ? `${beschriftung}, Fehler: ${fehler}` : beschriftung}
-        style={[styles.eingabe, fehler ? styles.eingabeFehler : null]}
+        style={[
+          styles.eingabe,
+          eingabe.multiline && styles.mehrzeilig,
+          fehler ? styles.eingabeFehler : null,
+        ]}
       />
       {fehler && <Text style={styles.fehler}>Fehler: {fehler}</Text>}
     </View>
@@ -34,6 +38,7 @@ const styles = StyleSheet.create({
     fontSize: 17,
     color: farben.text,
   },
+  mehrzeilig: { minHeight: 96, textAlignVertical: 'top' },
   eingabeFehler: { borderColor: farben.gefahr, borderWidth: 2 },
   fehler: { fontSize: 16, color: farben.gefahr },
 });

@@ -1,8 +1,8 @@
 import { randomUUID } from 'expo-crypto';
 import { createContext, useContext, useState, type ReactNode } from 'react';
 
-import type { Datenbestand, Pferd } from '@/domain/typen';
-import type { PferdAngaben } from '@/domain/validierung';
+import type { Datenbestand, Eintrag, Pferd } from '@/domain/typen';
+import type { EintragAngaben, PferdAngaben } from '@/domain/validierung';
 import { fotoLoeschen, fotoSpeichern } from '@/services/fotos';
 import { ladeBestand, speichereBestand } from '@/services/store';
 
@@ -13,14 +13,22 @@ type PferdSpeichern = {
   neuesFotoUri: string | null; // frisch aufgenommen, noch nicht kopiert
 };
 
+type EintragSpeichern = {
+  id: string | null; // null = neuer Eintrag
+  pferdId: string;
+  angaben: EintragAngaben;
+};
+
 type Journal = {
   ladefehler: boolean;
   pferde: Pferd[];
+  eintraege: Eintrag[];
   erneutLaden: () => void;
-  /** Wirft einen Fehler, wenn das Speichern nicht klappt. */
+  // Diese vier Funktionen werfen einen Fehler, wenn das Speichern nicht klappt.
   pferdSpeichern: (eingabe: PferdSpeichern) => void;
-  /** Wirft einen Fehler, wenn das Speichern nicht klappt. */
   pferdLoeschen: (id: string) => void;
+  eintragSpeichern: (eingabe: EintragSpeichern) => void;
+  eintragLoeschen: (id: string) => void;
 };
 
 // Ein Context stellt Daten allen Ansichten bereit, ohne sie einzeln weiterzureichen.
@@ -98,14 +106,41 @@ export function JournalProvider({ children }: { children: ReactNode }) {
     if (pferd?.fotoDatei) fotoLoeschen(pferd.fotoDatei);
   }
 
+  function eintragSpeichern({ id, pferdId, angaben }: EintragSpeichern) {
+    const alt = geladenerBestand();
+    if (!alt.pferde.some((p) => p.id === pferdId)) {
+      throw new Error('Das Pferd ist nicht mehr vorhanden.');
+    }
+    if (id !== null && !alt.eintraege.some((e) => e.id === id)) {
+      throw new Error('Der Eintrag ist nicht mehr vorhanden.');
+    }
+
+    const eintrag: Eintrag = { ...angaben, id: id ?? randomUUID(), pferdId };
+    uebernehmen({
+      ...alt,
+      eintraege:
+        id === null
+          ? [...alt.eintraege, eintrag]
+          : alt.eintraege.map((e) => (e.id === id ? eintrag : e)),
+    });
+  }
+
+  function eintragLoeschen(id: string) {
+    const alt = geladenerBestand();
+    uebernehmen({ ...alt, eintraege: alt.eintraege.filter((e) => e.id !== id) });
+  }
+
   return (
     <JournalContext.Provider
       value={{
         ladefehler: bestand === null,
         pferde: bestand?.pferde ?? [],
+        eintraege: bestand?.eintraege ?? [],
         erneutLaden: () => setBestand(versucheZuLaden()),
         pferdSpeichern,
         pferdLoeschen,
+        eintragSpeichern,
+        eintragLoeschen,
       }}
     >
       {children}

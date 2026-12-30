@@ -8,12 +8,37 @@ export type Pferd = {
   fotoDatei: string | null; // nur Dateiname, nicht der ganze Pfad
 };
 
-// Gemeinsame Angaben aller Einträge. Training, Pflege und Ausritt folgen mit US2 und US4.
-export type Eintrag = {
+export type Trainingsart = 'dressur' | 'springen' | 'longe' | 'bodenarbeit' | 'sonstiges';
+
+export type Pflegeart =
+  | 'impfung'
+  | 'tierarzt'
+  | 'hufschmied'
+  | 'entwurmung'
+  | 'zahnkontrolle'
+  | 'sonstiges';
+
+// Gemeinsame Angaben aller Einträge.
+type EintragBasis = {
   id: string;
   pferdId: string;
   datum: string; // JJJJ-MM-TT
   notiz: string;
 };
+
+export type Training = EintragBasis & {
+  typ: 'training';
+  trainingsart: Trainingsart;
+  dauerMin: number;
+};
+
+export type Pflege = EintragBasis & {
+  typ: 'pflege';
+  pflegeart: Pflegeart;
+  faelligAm: string | null; // nächstes Datum, JJJJ-MM-TT
+};
+
+// An «typ» erkennt TypeScript, welche Felder ein Eintrag hat. Der Ausritt folgt mit US4.
+export type Eintrag = Training | Pflege;
 
 export type Datenbestand = { version: 1; pferde: Pferd[]; eintraege: Eintrag[] };
