@@ -273,4 +273,12 @@ flowchart TD
 - Kursunterlagen Mobile Development, Units 1–7, und Kurs-Repository `camenzro-teko/mobile-development`
 - Open-Meteo: https://open-meteo.com/en/docs und https://open-meteo.com/en/terms
 - Expo, Karte: https://docs.expo.dev/versions/latest/sdk/map-view/
-- KI-Unterstützung: Claude (Anthropic) für den Entwurf dieses Konzepts. Eigene Prüfung und Anpassungen: _[von Roman ergänzen]_
+- Expo, Kamera und Standort: https://docs.expo.dev/versions/v58.0.0/sdk/imagepicker/ und https://docs.expo.dev/versions/v58.0.0/sdk/location/
+- Expo-Vorlage `default@sdk-58` als Grundlage für Konfiguration und Platzhalter-Icons
+
+### KI-Einsatz
+
+| Datum | Werkzeug | Zweck | Eigene Prüfung und Anpassungen |
+|---|---|---|---|
+| 30.12.2026 | Claude (Anthropic) | Entwurf dieses Konzepts | _[von Roman ergänzen]_ |
+| 30.12.2026 | Claude Code (Anthropic) | Expo-Projekt und Codespace-Konfiguration aufgesetzt, Testseite für Kamera, Standort und Karte erstellt | _[von Roman ergänzen]_ |
