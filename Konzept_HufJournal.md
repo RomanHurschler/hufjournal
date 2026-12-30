@@ -1,0 +1,276 @@
+# HufJournal – Anforderungen und Konzept
+
+Roman Hurschler · Transferarbeit Mobile Apps I · Teilaufgabe 2 · Entwurf vom 30.12.2026
+
+## 1. Ausgangslage
+
+| Punkt | Beschreibung |
+|---|---|
+| Zielgruppe | Freizeitreiterinnen und -reiter mit eigenem Pferd oder Reitbeteiligung |
+| Nutzungssituation | Im Stall und unterwegs auf dem Ausritt, oft mit wenig Zeit und ohne sicheren Empfang |
+| Problem | Termine, Impfungen und Fotos zum Pferd sind auf Kalender, Pferdepass und Chat verteilt |
+| Nutzen | Alles zum Pferd ist an einem Ort. Man sieht, was zuletzt war und was als Nächstes fällig ist |
+
+### Kernfunktionen nach Priorität
+
+1. Pferde verwalten
+2. Einträge erfassen: Training, Pflege und Ausritt mit Momenten
+3. Verlauf pro Pferd mit Hinweis auf die nächste Fälligkeit
+
+## 2. User Stories und Abnahmekriterien
+
+### US1 – Pferd verwalten (Kernfunktion 1)
+
+Als Reiterin möchte ich meine Pferde erfassen, bearbeiten und löschen, damit ich alle Angaben pro Pferd an einem Ort habe.
+
+- **1.1** Name ist Pflicht. Ohne Name wird nicht gespeichert und beim Feld steht eine Fehlermeldung.
+- **1.2** Rasse, Geburtsjahr und Foto sind freiwillig. Das Geburtsjahr ist eine vierstellige Zahl und liegt nicht in der Zukunft.
+- **1.3** Nach dem Speichern erscheint das Pferd in der Übersicht und die App bestätigt das Speichern.
+- **1.4** Änderungen sind sofort in Übersicht und Detailansicht sichtbar.
+- **1.5** Vor dem Löschen fragt die App nach. Danach sind das Pferd, seine Einträge und die Fotos weg.
+- **1.6** Ohne Pferde zeigt die Übersicht einen Hinweis, wie man das erste Pferd erfasst.
+- **1.7** Pferde und Änderungen sind nach einem vollständigen Neustart noch vorhanden.
+- **1.8** Können die Daten nicht geladen werden, erscheint eine Meldung mit «Erneut versuchen». Der gespeicherte Bestand wird dabei nicht überschrieben.
+
+### US2 – Training und Pflege erfassen (Kernfunktion 2)
+
+Als Reiterin möchte ich Training und Pflege zu einem Pferd erfassen, damit ich später weiss, wann was gemacht wurde.
+
+- **2.1** Jeder Eintrag gehört zum ausgewählten Pferd.
+- **2.2** Art und Datum sind Pflicht. Das Datum liegt nicht in der Zukunft.
+- **2.3** Bei Training ist die Dauer Pflicht (ganze Minuten, grösser als 0).
+- **2.4** Bei Pflege kann man ein nächstes Datum setzen. Es muss nach dem Eintragsdatum liegen.
+- **2.5** Einträge lassen sich bearbeiten und nach einer Rückfrage löschen.
+- **2.6** Schlägt das Speichern fehl, erscheint eine Meldung und die Eingaben bleiben im Formular.
+
+### US3 – Verlauf und Fälligkeit sehen (Kernfunktion 3)
+
+Als Reiterin möchte ich den Verlauf und die nächste Fälligkeit eines Pferdes sehen, damit ich keinen Termin wie die Impfung vergesse.
+
+- **3.1** Der Verlauf zeigt alle Einträge des Pferdes, der neuste steht oben.
+- **3.2** Übersicht und Detailansicht zeigen die nächste Fälligkeit als Text, z. B. «Impfung in 3 Wochen».
+- **3.3** Ist das Datum vorbei, steht «Impfung überfällig». Die Information ist auch ohne Farbe verständlich.
+- **3.4** Eine neue Impfung ersetzt die Fälligkeit der alten.
+- **3.5** Ohne Einträge steht ein Hinweis statt einer leeren Fläche.
+
+### US4 – Ausritt mit Momenten erfassen (Kernfunktion 2)
+
+Als Reiter möchte ich unterwegs Momente mit Foto und Ort festhalten, damit ich später weiss, wo etwas passiert ist.
+
+- **4.1** Ein Ausritt hat Datum, Startzeit und Dauer (Pflicht) sowie Routenname, Gangarten, Boden, Verhalten und Notiz (freiwillig).
+- **4.2** Ein Moment braucht mindestens ein Foto oder eine Notiz. Die Uhrzeit setzt die App.
+- **4.3** Kamera und Standort werden erst angefragt, wenn man sie braucht.
+- **4.4** Lehnt man die Kamera ab oder bricht die Aufnahme ab, kann man den Moment mit Notiz speichern.
+- **4.5** Lehnt man den Standort ab, wird der Moment ohne Ort gespeichert. Die App stürzt nicht ab.
+- **4.6** Wird die App während des Ausritts beendet, sind der Entwurf und seine Momente beim nächsten Start noch da.
+
+### US5 – Ausritt auf der Karte ansehen (Kernfunktion 3)
+
+Als Reiter möchte ich die Momente eines Ausritts auf einer Karte sehen, damit ich weiss, wo sie waren und wo der Ausritt ungefähr durchging.
+
+- **5.1** Jeder Moment mit Ort erscheint als Marker.
+- **5.2** Ab zwei Orten verbindet eine Linie die Momente in zeitlicher Reihenfolge. Die Ansicht sagt, dass dies nur der ungefähre Weg ist.
+- **5.3** Momente ohne Ort stehen trotzdem in der Liste.
+- **5.4** Hat kein Moment einen Ort, steht ein Hinweis statt der Karte.
+
+### US6 – Wetter zum Ausritt (Zusatz zu Kernfunktion 2)
+
+Als Reiter möchte ich das Wetter vom Ausritt gespeichert haben, damit ich das Verhalten des Pferdes später besser einordnen kann.
+
+- **6.1** Die App speichert Temperatur und Wetterlage zur Startzeit am Ort des Ausritts.
+- **6.2** Ohne Empfang wird der Ausritt trotzdem gespeichert. Das Wetter steht auf «noch nicht geladen».
+- **6.3** Das Wetter wird beim nächsten App-Start oder über «Wetter laden» nachgeladen, mit den Werten von damals.
+- **6.4** Ohne Ort steht «kein Wetter verfügbar».
+- **6.5** Fehler der API führen zu einer verständlichen Meldung, nicht zu einem Absturz.
+
+## 3. Abgrenzung
+
+Nicht in der ersten Version:
+
+- Login, Cloud, Backend und Teilen mit der Reitbeteiligung
+- Push-Erinnerungen
+- GPS-Aufzeichnung der ganzen Route
+- Wetter bei Training und Pflege (nur bei Ausritten)
+
+## 4. Ansichten und Navigation
+
+| Ansicht | Route (Expo Router) | Erreichbar über |
+|---|---|---|
+| Pferdeübersicht | `/` | Start |
+| Pferd-Formular | `/pferd/formular` | «+» oder «Bearbeiten» |
+| Pferd-Detail mit Verlauf | `/pferd/[id]` | Tipp auf ein Pferd |
+| Eintrag-Formular (Training, Pflege) | `/eintrag/formular` | «+ Eintrag» oder Tipp auf einen Eintrag |
+| Ausritt erfassen | `/ausritt/formular` | «+ Ausritt» oder «Bearbeiten» |
+| Ausritt-Detail mit Karte | `/ausritt/[id]` | Tipp auf einen Ausritt im Verlauf |
+
+Die Navigation ist ein Stack, weil der Ablauf immer von der Übersicht in die Tiefe geht.
+
+## 5. Datenmodell
+
+```mermaid
+erDiagram
+  PFERD ||--o{ EINTRAG : hat
+  EINTRAG ||--o{ MOMENT : "enthält (nur Ausritt)"
+```
+
+```ts
+type Ort = { latitude: number; longitude: number };
+
+type Pferd = {
+  id: string;                 // UUID
+  name: string;
+  rasse: string | null;
+  geburtsjahr: number | null;
+  fotoDatei: string | null;   // nur Dateiname, nicht der ganze Pfad
+};
+
+type EintragBasis = {
+  id: string;
+  pferdId: string;
+  datum: string;              // JJJJ-MM-TT
+  notiz: string;
+};
+
+type Training = EintragBasis & {
+  typ: 'training';
+  trainingsart: 'dressur' | 'springen' | 'longe' | 'bodenarbeit' | 'sonstiges';
+  dauerMin: number;
+};
+
+type Pflege = EintragBasis & {
+  typ: 'pflege';
+  pflegeart: 'impfung' | 'tierarzt' | 'hufschmied' | 'entwurmung' | 'zahnkontrolle' | 'sonstiges';
+  faelligAm: string | null;   // nächstes Datum, JJJJ-MM-TT
+};
+
+type Ausritt = EintragBasis & {
+  typ: 'ausritt';
+  startzeit: string;          // HH:MM
+  dauerMin: number;
+  route: string;
+  gangarten: ('schritt' | 'trab' | 'galopp')[];
+  boden: 'trocken' | 'nass' | 'tief' | 'gefroren' | null;
+  verhalten: 'ruhig' | 'guckig' | 'nervoes' | null;
+  startort: Ort | null;       // für das Wetter
+  wetter: Wetter;
+  momente: Moment[];
+};
+
+type Moment = {
+  id: string;
+  zeitpunkt: number;          // Zeitstempel in ms
+  fotoDatei: string | null;
+  ort: Ort | null;
+  notiz: string;
+};
+
+type Wetter =
+  | { status: 'offen' }             // wird nachgeladen
+  | { status: 'nichtVerfuegbar' }   // z. B. kein Ort
+  | { status: 'geladen'; temperaturC: number; code: number };
+
+type Eintrag = Training | Pflege | Ausritt;
+
+type Datenbestand = { version: 1; pferde: Pferd[]; eintraege: Eintrag[] };
+```
+
+### Regeln
+
+- **Fälligkeit:** Pro Pferd und Pflegeart zählt nur der neuste Eintrag. Angezeigt wird das früheste `faelligAm` davon. Die Fälligkeit wird berechnet und nicht separat gespeichert.
+- **Startort:** Beim Erfassen wird der aktuelle Standort verwendet, sonst der Ort des ersten Moments.
+- **Löschen:** Zuerst wird der Datenbestand gespeichert, danach werden die Fotodateien entfernt.
+- **Fotos:** Die Bilddatei wird in den Dokumentordner der App kopiert. Im Datensatz steht nur der Dateiname.
+
+## 6. Lösungsvarianten
+
+### 6.1 Speicherung
+
+| Kriterium | A: localStorage mit JSON | B: SQLite-Tabellen | C: Backend mit MongoDB |
+|---|---|---|---|
+| Funktioniert ohne Empfang | ja | ja | nein, nur mit Zusatzaufwand |
+| Aufwand | klein | mittel (Tabellen, SQL, Migration) | gross (Server, Hosting, Zugriffsschutz) |
+| Beziehungen und Abfragen | im Code | sehr gut | gut |
+| Eignung für grosse Datenmengen | begrenzt, schreibt immer alles | gut | gut |
+| Im Unterricht behandelt | ja, Unit 5 | nein, nur als Speicher hinter A | ja, Unit 6 und 7 |
+
+**Wahl: Variante A.** Es geht um wenige Pferde und einige hundert Einträge mit reinem Text. Die Fotos liegen als Dateien daneben. Alles steht unter **einem** Schlüssel. So wird beim Löschen eines Pferdes in einem Schritt gespeichert und es bleiben keine verwaisten Einträge zurück. Der Entwurf eines Ausritts hat einen eigenen Schlüssel.
+
+**Nachteil:** Bei jeder Änderung wird der ganze Bestand geschrieben. Der Zugriff liegt deshalb in einer eigenen Datei. Ein Wechsel auf Variante B betrifft dann vor allem diese Datei.
+
+### 6.2 Navigation
+
+| Kriterium | A: Expo Router | B: React Navigation direkt |
+|---|---|---|
+| Prinzip | Dateien in `src/app` sind die Ansichten | Navigator wird im Code aufgebaut |
+| Im Kurs verwendet | Startup-App, Karte, TrailScout | Navigation/MyJournal, Navigation/Stack |
+| Detailansicht | `/pferd/[id]` | Parameter im Navigator |
+
+**Wahl: Variante A.** Die Startup-App ist bereits so aufgebaut und die Struktur ist an den Dateien ablesbar.
+
+### 6.3 Weg auf der Karte
+
+| Kriterium | A: Momente verbinden | B: GPS aufzeichnen |
+|---|---|---|
+| Genauigkeit | ungefähr | genau |
+| Akku | kaum Verbrauch | hoher Verbrauch |
+| Aufwand und Risiko | klein | gross, Aufzeichnung bei gesperrtem Handy ist heikel |
+
+**Wahl: Variante A.** Der Nutzen liegt bei den Momenten, nicht beim genauen Weg.
+
+## 7. Architektur
+
+```mermaid
+flowchart TD
+  A[Ansichten<br/>src/app] --> B[Komponenten<br/>src/components]
+  A --> C[Gemeinsamer State<br/>src/state/journal-context]
+  A --> D[Fachlogik<br/>src/domain]
+  C --> D
+  C --> E[Datenzugriff und Dienste<br/>src/services]
+  E --> F[(localStorage)]
+  E --> G[(Fotodateien)]
+  E --> H[Open-Meteo]
+  A --> I[Kamera und Standort<br/>src/services]
+```
+
+| Schicht | Aufgabe | Beispiele |
+|---|---|---|
+| Ansichten | Anzeigen, Eingaben annehmen | `index.tsx`, `pferd/[id].tsx` |
+| Komponenten | Mehrfach verwendete Bausteine | `FormularFeld`, `AuswahlChips`, `ListenKarte`, `LeerHinweis` |
+| State | Daten für alle Ansichten, Laden und Speichern auslösen | `journal-context.tsx` |
+| Fachlogik | Prüfen und Berechnen, ohne UI | `validierung.ts`, `faelligkeit.ts` |
+| Dienste | Speicher, Fotos, Standort, Wetter | `store.ts`, `fotos.ts`, `standort.ts`, `wetter.ts` |
+
+**Ablauf beim Speichern:** Eingaben prüfen → speichern → erst bei Erfolg State aktualisieren und bestätigen. Bei einem Fehler bleibt das Formular ausgefüllt.
+
+## 8. API und Gerätefunktionen
+
+**Open-Meteo**
+
+- Kein Schlüssel nötig bei nicht kommerzieller Nutzung
+- Limit: 600 Abfragen pro Minute und 10'000 pro Tag. Pro Ausritt braucht es normalerweise eine.
+- Lizenz CC BY 4.0: Die App nennt Open-Meteo als Quelle.
+- Abfrage der Stundenwerte (`hourly`) mit `start_date` und `end_date` des Ausritts, nicht `current`
+- Übertragen werden nur Koordinaten und Datum, keine Angaben zu Person oder Pferd.
+
+**Kamera** (`expo-image-picker`): Foto zu Pferd und Moment.
+
+**Standort** (`expo-location`): einmalige Abfrage pro Moment und beim Start des Ausritts, keine dauernde Verfolgung.
+
+**Karte** (`react-native-maps`): läuft in Expo Go ohne eigenen Google-Schlüssel. iOS zeigt Apple Maps, Android Google Maps.
+
+## 9. Risiken
+
+| Risiko | Massnahme |
+|---|---|
+| Umfang ist gross für 30 Stunden | Reihenfolge: US1, US2, US3, dann US4, US5, US6 |
+| Kein Empfang unterwegs | Alles lokal speichern, Wetter nachladen |
+| App wird unterwegs beendet | Entwurf nach jeder Änderung speichern |
+| Wetter für alte Ausritte | Ausritte, die über 90 Tage zurückliegen, gezielt testen. Sonst «nicht verfügbar» anzeigen |
+| Unterschiede zwischen iOS und Android | Haupttest auf dem eigenen iPhone. Ein Android-Gerät ist nicht vorhanden. Die App wird trotzdem für beide Plattformen gebaut, der fehlende Android-Test steht als bekannte Einschränkung in der Dokumentation |
+
+## 10. Quellen und Hilfsmittel
+
+- Kursunterlagen Mobile Development, Units 1–7, und Kurs-Repository `camenzro-teko/mobile-development`
+- Open-Meteo: https://open-meteo.com/en/docs und https://open-meteo.com/en/terms
+- Expo, Karte: https://docs.expo.dev/versions/latest/sdk/map-view/
+- KI-Unterstützung: Claude (Anthropic) für den Entwurf dieses Konzepts. Eigene Prüfung und Anpassungen: _[von Roman ergänzen]_
