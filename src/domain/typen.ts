@@ -38,7 +38,37 @@ export type Pflege = EintragBasis & {
   faelligAm: string | null; // nächstes Datum, JJJJ-MM-TT
 };
 
-// An «typ» erkennt TypeScript, welche Felder ein Eintrag hat. Der Ausritt folgt mit US4.
-export type Eintrag = Training | Pflege;
+export type Gangart = 'schritt' | 'trab' | 'galopp';
+export type Boden = 'trocken' | 'nass' | 'tief' | 'gefroren';
+export type Verhalten = 'ruhig' | 'guckig' | 'nervoes';
+
+export type Moment = {
+  id: string;
+  zeitpunkt: number; // Zeitstempel in ms
+  fotoDatei: string | null;
+  ort: Ort | null;
+  notiz: string;
+};
+
+export type Wetter =
+  | { status: 'offen' } // wird nachgeladen
+  | { status: 'nichtVerfuegbar' } // z. B. kein Ort
+  | { status: 'geladen'; temperaturC: number; code: number };
+
+export type Ausritt = EintragBasis & {
+  typ: 'ausritt';
+  startzeit: string; // HH:MM
+  dauerMin: number;
+  route: string;
+  gangarten: Gangart[];
+  boden: Boden | null;
+  verhalten: Verhalten | null;
+  startort: Ort | null; // für das Wetter
+  wetter: Wetter;
+  momente: Moment[];
+};
+
+// An «typ» erkennt TypeScript, welche Felder ein Eintrag hat.
+export type Eintrag = Training | Pflege | Ausritt;
 
 export type Datenbestand = { version: 1; pferde: Pferd[]; eintraege: Eintrag[] };

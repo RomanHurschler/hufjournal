@@ -1,4 +1,4 @@
-import type { Eintrag, Pflegeart, Trainingsart } from './typen';
+import type { Boden, Eintrag, Gangart, Pflegeart, Trainingsart, Verhalten } from './typen';
 
 // Record verlangt für jede Art einen Text. Fehlt einer, meldet TypeScript einen Fehler.
 export const trainingsarten: Record<Trainingsart, string> = {
@@ -18,8 +18,32 @@ export const pflegearten: Record<Pflegeart, string> = {
   sonstiges: 'Sonstiges',
 };
 
+export const gangarten: Record<Gangart, string> = {
+  schritt: 'Schritt',
+  trab: 'Trab',
+  galopp: 'Galopp',
+};
+
+export const boeden: Record<Boden, string> = {
+  trocken: 'Trocken',
+  nass: 'Nass',
+  tief: 'Tief',
+  gefroren: 'Gefroren',
+};
+
+export const verhaltensarten: Record<Verhalten, string> = {
+  ruhig: 'Ruhig',
+  guckig: 'Guckig',
+  nervoes: 'Nervös',
+};
+
 export function eintragTitel(eintrag: Eintrag): string {
-  return eintrag.typ === 'training'
-    ? `Training: ${trainingsarten[eintrag.trainingsart]}`
-    : `Pflege: ${pflegearten[eintrag.pflegeart]}`;
+  switch (eintrag.typ) {
+    case 'training':
+      return `Training: ${trainingsarten[eintrag.trainingsart]}`;
+    case 'pflege':
+      return `Pflege: ${pflegearten[eintrag.pflegeart]}`;
+    case 'ausritt':
+      return eintrag.route ? `Ausritt: ${eintrag.route}` : 'Ausritt';
+  }
 }

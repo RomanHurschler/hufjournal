@@ -1,5 +1,6 @@
-import { heute } from './datum';
-import type { Pflege, Pflegeart, Training, Trainingsart } from './typen';
+import { bestimmeStartort, type AusrittEntwurf, type NeuerMoment } from './ausritt';
+import { alsDatumText, alsZeitText, heute } from './datum';
+import type { Ausritt, Pflege, Pflegeart, Training, Trainingsart } from './typen';
 
 // Texte aus dem Formular, noch ungeprüft.
 export type PferdEingaben = { name: string; rasse: string; geburtsjahr: string };
@@ -69,6 +70,14 @@ export type EintragPruefung =
   | { gueltig: true; angaben: EintragAngaben }
   | { gueltig: false; fehler: EintragFehler };
 
+const DAUER_FEHLER = 'Bitte gib die Dauer in ganzen Minuten ein, z. B. 45.';
+
+/** Nur Ziffern und grösser als 0, also keine Kommazahlen und keine negativen Werte. */
+function leseDauer(text: string): number | null {
+  const dauer = text.trim();
+  return /^\d+$/.test(dauer) && Number(dauer) > 0 ? Number(dauer) : null;
+}
+
 /** Prüft Training und Pflege (2.2 bis 2.4). */
 export function pruefeEintrag(eingaben: EintragEingaben, heutigesDatum = heute()): EintragPruefung {
   const { typ, trainingsart, pflegeart, datum, faelligAm } = eingaben;
@@ -80,18 +89,14 @@ export function pruefeEintrag(eingaben: EintragEingaben, heutigesDatum = heute()
   }
 
   if (typ === 'training') {
-    const dauerText = eingaben.dauer.trim();
-    // Nur Ziffern, also keine Kommazahlen und keine negativen Werte.
-    if (!/^\d+$/.test(dauerText) || Number(dauerText) === 0) {
-      fehler.dauer = 'Bitte gib die Dauer in ganzen Minuten ein, z. B. 45.';
+    const dauerMin = leseDauer(eingaben.dauer);
+    if (dauerMin === null) {
+      fehler.dauer = DAUER_FEHLER;
     }
     if (trainingsart === null) {
       fehler.art = 'Bitte wähle eine Trainingsart.';
-    } else if (Object.keys(fehler).length === 0) {
-      return {
-        gueltig: true,
-        angaben: { typ, trainingsart, datum, dauerMin: Number(dauerText), notiz },
-      };
+    } else if (dauerMin !== null && Object.keys(fehler).length === 0) {
+      return { gueltig: true, angaben: { typ, trainingsart, datum, dauerMin, notiz } };
     }
   } else {
     if (faelligAm !== null && faelligAm <= datum) {
@@ -104,4 +109,68 @@ export function pruefeEintrag(eingaben: EintragEingaben, heutigesDatum = heute()
     }
   }
   return { gueltig: false, fehler };
+}
+
+/** Ein Moment braucht ein Foto oder eine Notiz (4.2). Gibt die Fehlermeldung zurück oder null. */
+export function pruefeMoment(moment: NeuerMoment): string | null {
+  return moment.fotoDatei === null && moment.notiz.trim() === ''
+    ? 'Bitte nimm ein Foto auf oder schreib eine Notiz.'
+    : null;
+}
+
+export type AusrittFehler = {
+  datum?: string;
+  startzeit?: string;
+  dauer?: string;
+  neuerMoment?: string;
+};
+
+// Das Wetter ergänzt der State beim Speichern.
+export type AusrittAngaben = Omit<Ausritt, 'wetter'>;
+
+export type AusrittPruefung =
+  | { gueltig: true; angaben: AusrittAngaben }
+  | { gueltig: false; fehler: AusrittFehler };
+
+/** Prüft den Entwurf (4.1) und macht daraus einen Ausritt. */
+export function pruefeAusritt(entwurf: AusrittEntwurf, jetzt = new Date()): AusrittPruefung {
+  const fehler: AusrittFehler = {};
+  const heutigesDatum = alsDatumText(jetzt);
+  const dauerMin = leseDauer(entwurf.dauer);
+
+  if (entwurf.datum > heutigesDatum) {
+    fehler.datum = 'Das Datum darf nicht in der Zukunft liegen.';
+  } else if (entwurf.datum === heutigesDatum && entwurf.startzeit > alsZeitText(jetzt)) {
+    fehler.startzeit = 'Die Startzeit darf nicht in der Zukunft liegen.';
+  }
+  if (dauerMin === null) {
+    fehler.dauer = DAUER_FEHLER;
+  }
+  // Ein angefangener Moment soll nicht unbemerkt verloren gehen.
+  if (pruefeMoment(entwurf.neuerMoment) === null) {
+    fehler.neuerMoment = 'Dieser Moment ist noch nicht gespeichert. Speichere oder verwirf ihn zuerst.';
+  }
+
+  if (dauerMin === null || Object.keys(fehler).length > 0) {
+    return { gueltig: false, fehler };
+  }
+  const { id, pferdId, datum, startzeit, gangarten, boden, verhalten, momente } = entwurf;
+  return {
+    gueltig: true,
+    angaben: {
+      typ: 'ausritt',
+      id,
+      pferdId,
+      datum,
+      startzeit,
+      dauerMin,
+      route: entwurf.route.trim(),
+      gangarten,
+      boden,
+      verhalten,
+      notiz: entwurf.notiz.trim(),
+      startort: bestimmeStartort(entwurf),
+      momente,
+    },
+  };
 }

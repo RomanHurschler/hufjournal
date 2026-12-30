@@ -34,3 +34,16 @@ export function formatiereDatum(text: string): string {
   const [jahr, monat, tag] = text.split('-');
   return `${tag}.${monat}.${jahr}`;
 }
+
+/** Uhrzeit als HH:MM, z. B. 09:05. */
+export function alsZeitText(zeit: Date): string {
+  return `${String(zeit.getHours()).padStart(2, '0')}:${String(zeit.getMinutes()).padStart(2, '0')}`;
+}
+
+/** Für den Zeitwähler. Der Tag spielt dabei keine Rolle. */
+export function zeitAlsDate(text: string): Date {
+  const [stunden, minuten] = text.split(':').map(Number);
+  const datum = new Date();
+  datum.setHours(stunden, minuten, 0, 0);
+  return datum;
+}

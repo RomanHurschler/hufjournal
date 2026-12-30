@@ -1,10 +1,22 @@
 import { randomUUID } from 'expo-crypto';
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useContext, useRef, useState, type ReactNode } from 'react';
 
-import type { Datenbestand, Eintrag, Pferd } from '@/domain/typen';
-import type { EintragAngaben, PferdAngaben } from '@/domain/validierung';
+import {
+  bestimmeWetter,
+  fotosVonEntwurf,
+  fotosVonMomenten,
+  type AusrittEntwurf,
+} from '@/domain/ausritt';
+import type { Ausritt, Datenbestand, Eintrag, Pferd } from '@/domain/typen';
+import type { AusrittAngaben, EintragAngaben, PferdAngaben } from '@/domain/validierung';
 import { fotoLoeschen, fotoSpeichern } from '@/services/fotos';
-import { ladeBestand, speichereBestand } from '@/services/store';
+import {
+  ladeBestand,
+  ladeEntwurf,
+  loescheEntwurf,
+  speichereBestand,
+  speichereEntwurf,
+} from '@/services/store';
 
 type PferdSpeichern = {
   id: string | null; // null = neues Pferd
@@ -24,11 +36,19 @@ type Journal = {
   pferde: Pferd[];
   eintraege: Eintrag[];
   erneutLaden: () => void;
-  // Diese vier Funktionen werfen einen Fehler, wenn das Speichern nicht klappt.
+  // Diese Funktionen werfen einen Fehler, wenn das Speichern nicht klappt.
   pferdSpeichern: (eingabe: PferdSpeichern) => void;
   pferdLoeschen: (id: string) => void;
   eintragSpeichern: (eingabe: EintragSpeichern) => void;
   eintragLoeschen: (id: string) => void;
+  ausrittSpeichern: (angaben: AusrittAngaben) => void;
+  entwurfVerwerfen: () => void;
+
+  entwurf: AusrittEntwurf | null;
+  /** Hinweis, falls der Entwurf nicht gelesen oder gesichert werden konnte. */
+  entwurfProblem: 'laden' | 'sichern' | null;
+  entwurfSetzen: (entwurf: AusrittEntwurf) => boolean;
+  entwurfAendern: (aenderung: (alt: AusrittEntwurf) => AusrittEntwurf) => void;
 };
 
 // Ein Context stellt Daten allen Ansichten bereit, ohne sie einzeln weiterzureichen.
@@ -44,8 +64,30 @@ function versucheZuLaden(): Datenbestand | null {
   }
 }
 
+type GeladenerEntwurf = { entwurf: AusrittEntwurf | null; problem: 'laden' | null };
+
+// Ein unlesbarer Entwurf darf die App nicht blockieren, er wird nur gemeldet.
+function versucheEntwurfZuLaden(): GeladenerEntwurf {
+  try {
+    return { entwurf: ladeEntwurf(), problem: null };
+  } catch (fehler) {
+    console.warn('Entwurf laden:', fehler);
+    return { entwurf: null, problem: 'laden' };
+  }
+}
+
+function ohne(liste: string[], behalten: string[]): string[] {
+  return liste.filter((datei) => !behalten.includes(datei));
+}
+
 export function JournalProvider({ children }: { children: ReactNode }) {
   const [bestand, setBestand] = useState<Datenbestand | null>(versucheZuLaden);
+  const [start] = useState(versucheEntwurfZuLaden);
+  const [entwurf, setEntwurf] = useState(start.entwurf);
+  const [entwurfProblem, setEntwurfProblem] = useState<Journal['entwurfProblem']>(start.problem);
+  // Die Ref enthält immer den neusten Entwurf. Während der Standort gelesen wird, kann man
+  // weiterschreiben. Ohne Ref würde danach ein alter Stand diese Eingaben überschreiben.
+  const entwurfRef = useRef(start.entwurf);
 
   // Reihenfolge: zuerst speichern, erst bei Erfolg den State aktualisieren.
   function uebernehmen(neu: Datenbestand) {
@@ -104,6 +146,8 @@ export function JournalProvider({ children }: { children: ReactNode }) {
       eintraege: alt.eintraege.filter((e) => e.pferdId !== id),
     });
     if (pferd?.fotoDatei) fotoLoeschen(pferd.fotoDatei);
+    alt.eintraege.filter((e) => e.pferdId === id).forEach(momentFotosLoeschen);
+    if (entwurfRef.current?.pferdId === id) entwurfAbschliessen([]);
   }
 
   function eintragSpeichern({ id, pferdId, angaben }: EintragSpeichern) {
@@ -128,6 +172,99 @@ export function JournalProvider({ children }: { children: ReactNode }) {
   function eintragLoeschen(id: string) {
     const alt = geladenerBestand();
     uebernehmen({ ...alt, eintraege: alt.eintraege.filter((e) => e.id !== id) });
+    alt.eintraege.filter((e) => e.id === id).forEach(momentFotosLoeschen);
+    if (entwurfRef.current?.id === id) entwurfAbschliessen([]);
+  }
+
+  function findeAusritt(id: string): Ausritt | null {
+    const eintrag = bestand?.eintraege.find((e) => e.id === id);
+    return eintrag?.typ === 'ausritt' ? eintrag : null;
+  }
+
+  function momentFotosLoeschen(eintrag: Eintrag) {
+    if (eintrag.typ === 'ausritt') fotosVonMomenten(eintrag.momente).forEach(fotoLoeschen);
+  }
+
+  function ausrittSpeichern(angaben: AusrittAngaben) {
+    const alt = geladenerBestand();
+    if (!alt.pferde.some((p) => p.id === angaben.pferdId)) {
+      throw new Error('Das Pferd ist nicht mehr vorhanden.');
+    }
+    const bisher = findeAusritt(angaben.id);
+    const ausritt: Ausritt = { ...angaben, wetter: bestimmeWetter(angaben, bisher) };
+    uebernehmen({
+      ...alt,
+      eintraege: bisher
+        ? alt.eintraege.map((e) => (e.id === ausritt.id ? ausritt : e))
+        : [...alt.eintraege, ausritt],
+    });
+
+    // Fotos von entfernten Momenten erst löschen, wenn der neue Stand gespeichert ist.
+    if (bisher) {
+      ohne(fotosVonMomenten(bisher.momente), fotosVonMomenten(ausritt.momente)).forEach(
+        fotoLoeschen,
+      );
+    }
+    entwurfAbschliessen(fotosVonMomenten(ausritt.momente));
+  }
+
+  /** Übernimmt den Entwurf und sichert ihn. Gibt zurück, ob das Sichern geklappt hat. */
+  function entwurfSetzen(neu: AusrittEntwurf): boolean {
+    // Anders als beim Bestand bleibt die Eingabe auch bei einem Speicherfehler sichtbar,
+    // sonst könnte man nicht weiterschreiben. Das Formular zeigt dann eine Warnung.
+    entwurfRef.current = neu;
+    setEntwurf(neu);
+    if (!neu.offen) return true;
+    try {
+      speichereEntwurf(neu);
+      setEntwurfProblem(null);
+      return true;
+    } catch (fehler) {
+      console.warn('Entwurf sichern:', fehler);
+      setEntwurfProblem('sichern');
+      return false;
+    }
+  }
+
+  function entwurfAendern(aenderung: (alt: AusrittEntwurf) => AusrittEntwurf) {
+    const alt = entwurfRef.current;
+    if (alt === null) return;
+    const neu = { ...aenderung(alt), offen: true };
+    // Nicht mehr verwendete Fotos erst löschen, wenn der neue Entwurf gesichert ist.
+    if (entwurfSetzen(neu)) {
+      const behalten = [...fotosVonEntwurf(neu), ...gespeicherteFotos(neu.id)];
+      ohne(fotosVonEntwurf(alt), behalten).forEach(fotoLoeschen);
+    }
+  }
+
+  function gespeicherteFotos(ausrittId: string): string[] {
+    return fotosVonMomenten(findeAusritt(ausrittId)?.momente ?? []);
+  }
+
+  function entwurfEntfernen(fotosBehalten: string[]) {
+    const alt = entwurfRef.current;
+    loescheEntwurf();
+    entwurfRef.current = null;
+    setEntwurf(null);
+    setEntwurfProblem(null);
+    if (alt) ohne(fotosVonEntwurf(alt), fotosBehalten).forEach(fotoLoeschen);
+  }
+
+  function entwurfVerwerfen() {
+    // Beim Bearbeiten gehören einige Fotos zum gespeicherten Ausritt. Die bleiben.
+    const alt = entwurfRef.current;
+    entwurfEntfernen(alt ? gespeicherteFotos(alt.id) : []);
+  }
+
+  /** Nach dem Speichern oder Löschen. Der Bestand stimmt schon, ein Fehler hier ist harmlos. */
+  function entwurfAbschliessen(fotosBehalten: string[]) {
+    try {
+      entwurfEntfernen(fotosBehalten);
+    } catch (fehler) {
+      console.warn('Entwurf entfernen:', fehler);
+      entwurfRef.current = null;
+      setEntwurf(null);
+    }
   }
 
   return (
@@ -137,6 +274,12 @@ export function JournalProvider({ children }: { children: ReactNode }) {
         pferde: bestand?.pferde ?? [],
         eintraege: bestand?.eintraege ?? [],
         erneutLaden: () => setBestand(versucheZuLaden()),
+        ausrittSpeichern,
+        entwurfVerwerfen,
+        entwurf,
+        entwurfProblem,
+        entwurfSetzen,
+        entwurfAendern,
         pferdSpeichern,
         pferdLoeschen,
         eintragSpeichern,
