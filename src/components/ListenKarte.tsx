@@ -1,19 +1,29 @@
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import type { Faelligkeit } from '@/domain/faelligkeit';
+
+import { FaelligkeitText } from './FaelligkeitText';
 import { farben } from './farben';
 
 type ListenKarteProps = {
   titel: string;
   untertitel?: string;
   bildUri?: string | null;
+  faelligkeit?: Faelligkeit | null;
   onPress: () => void;
 };
 
-export function ListenKarte({ titel, untertitel, bildUri, onPress }: ListenKarteProps) {
+export function ListenKarte({
+  titel,
+  untertitel,
+  bildUri,
+  faelligkeit,
+  onPress,
+}: ListenKarteProps) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={untertitel ? `${titel}, ${untertitel}` : titel}
+      accessibilityLabel={[titel, untertitel, faelligkeit?.text].filter(Boolean).join(', ')}
       onPress={onPress}
       style={({ pressed }) => [styles.karte, pressed && styles.gedrueckt]}
     >
@@ -21,6 +31,7 @@ export function ListenKarte({ titel, untertitel, bildUri, onPress }: ListenKarte
       <View style={styles.texte}>
         <Text style={styles.titel}>{titel}</Text>
         {untertitel && <Text style={styles.untertitel}>{untertitel}</Text>}
+        {faelligkeit && <FaelligkeitText faelligkeit={faelligkeit} />}
       </View>
     </Pressable>
   );

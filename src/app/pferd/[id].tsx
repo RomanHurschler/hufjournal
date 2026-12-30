@@ -1,12 +1,14 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Alert, FlatList, Image, StyleSheet, Text, View } from 'react-native';
 
+import { FaelligkeitText } from '@/components/FaelligkeitText';
 import { farben } from '@/components/farben';
 import { Knopf } from '@/components/Knopf';
 import { LeerHinweis } from '@/components/LeerHinweis';
 import { ListenKarte } from '@/components/ListenKarte';
 import { eintragTitel } from '@/domain/bezeichnungen';
 import { formatiereDatum } from '@/domain/datum';
+import { naechsteFaelligkeit, neusteZuerst } from '@/domain/faelligkeit';
 import type { Eintrag } from '@/domain/typen';
 import { fotoPfad } from '@/services/fotos';
 import { useJournal } from '@/state/journal-context';
@@ -22,10 +24,8 @@ export default function PferdDetail() {
     return <LeerHinweis titel="Pferd nicht gefunden" text="Dieses Pferd ist nicht mehr vorhanden." />;
   }
 
-  // Der neuste Eintrag steht oben (3.1). filter erstellt eine Kopie, der State bleibt unverändert.
-  const verlauf = eintraege
-    .filter((e) => e.pferdId === id)
-    .sort((a, b) => b.datum.localeCompare(a.datum));
+  const verlauf = neusteZuerst(eintraege.filter((e) => e.pferdId === id));
+  const faelligkeit = naechsteFaelligkeit(eintraege.filter((e) => e.pferdId === id));
 
   function loeschen() {
     try {
@@ -71,6 +71,16 @@ export default function PferdDetail() {
             </Text>
             <Text style={styles.text}>Rasse: {pferd.rasse ?? 'nicht angegeben'}</Text>
             <Text style={styles.text}>Geburtsjahr: {pferd.geburtsjahr ?? 'nicht angegeben'}</Text>
+          </View>
+          <View style={styles.angaben}>
+            <Text style={styles.abschnitt} accessibilityRole="header">
+              Nächste Fälligkeit
+            </Text>
+            {faelligkeit ? (
+              <FaelligkeitText faelligkeit={faelligkeit} />
+            ) : (
+              <Text style={styles.text}>Kein nächstes Datum eingetragen.</Text>
+            )}
           </View>
           <Knopf
             text="Pferd bearbeiten"

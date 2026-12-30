@@ -23,6 +23,12 @@ export function tageSpaeter(text: string, tage: number): string {
   return alsDatumText(datum);
 }
 
+/** Anzahl Tage von einem Datum zum anderen, negativ für die Vergangenheit. */
+export function tageZwischen(von: string, bis: string): number {
+  // Runden gleicht die Stunde der Zeitumstellung aus.
+  return Math.round((alsDate(bis).getTime() - alsDate(von).getTime()) / 86_400_000);
+}
+
 /** Zum Anzeigen, z. B. 30.12.2026. */
 export function formatiereDatum(text: string): string {
   const [jahr, monat, tag] = text.split('-');
