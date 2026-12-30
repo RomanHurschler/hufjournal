@@ -283,3 +283,4 @@ flowchart TD
 | 30.12.2026 | Claude (Anthropic) | Entwurf dieses Konzepts | _[von Roman ergänzen]_ |
 | 30.12.2026 | Claude Code (Anthropic) | Expo-Projekt und Codespace-Konfiguration aufgesetzt, Testseite für Kamera, Standort und Karte erstellt | _[von Roman ergänzen]_ |
 | 30.12.2026 | Claude Code (Anthropic) | US1 umgesetzt: Speicherung, State, Validierung, Komponenten und Ansichten für Pferde. Logik mit einem Testskript geprüft | _[von Roman ergänzen]_ |
+| 30.12.2026 | Claude Code (Anthropic) | US2 umgesetzt: Formular, Validierung und Liste für Training und Pflege. Logik mit einem Testskript geprüft | _[von Roman ergänzen]_ |

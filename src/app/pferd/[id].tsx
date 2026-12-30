@@ -1,9 +1,13 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Alert, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, Image, StyleSheet, Text, View } from 'react-native';
 
 import { farben } from '@/components/farben';
 import { Knopf } from '@/components/Knopf';
 import { LeerHinweis } from '@/components/LeerHinweis';
+import { ListenKarte } from '@/components/ListenKarte';
+import { eintragTitel } from '@/domain/bezeichnungen';
+import { formatiereDatum } from '@/domain/datum';
+import type { Eintrag } from '@/domain/typen';
 import { fotoPfad } from '@/services/fotos';
 import { useJournal } from '@/state/journal-context';
 
@@ -11,12 +15,17 @@ export default function PferdDetail() {
   const router = useRouter();
   // [id] im Dateinamen ist ein Platzhalter. Der Wert kommt aus der Adresse der Ansicht.
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { pferde, pferdLoeschen } = useJournal();
+  const { pferde, eintraege, pferdLoeschen } = useJournal();
   const pferd = pferde.find((p) => p.id === id);
 
   if (!pferd) {
     return <LeerHinweis titel="Pferd nicht gefunden" text="Dieses Pferd ist nicht mehr vorhanden." />;
   }
+
+  // Der neuste Eintrag steht oben (3.1). filter erstellt eine Kopie, der State bleibt unverändert.
+  const verlauf = eintraege
+    .filter((e) => e.pferdId === id)
+    .sort((a, b) => b.datum.localeCompare(a.datum));
 
   function loeschen() {
     try {
@@ -41,35 +50,87 @@ export default function PferdDetail() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.inhalt}>
-      <Stack.Screen options={{ title: pferd.name }} />
-      {pferd.fotoDatei && (
-        <Image
-          source={{ uri: fotoPfad(pferd.fotoDatei) }}
-          style={styles.foto}
-          accessible
-          accessibilityLabel={`Foto von ${pferd.name}`}
+    <FlatList
+      data={verlauf}
+      keyExtractor={(eintrag) => eintrag.id}
+      contentContainerStyle={styles.inhalt}
+      ListHeaderComponent={
+        <View style={styles.kopf}>
+          <Stack.Screen options={{ title: pferd.name }} />
+          {pferd.fotoDatei && (
+            <Image
+              source={{ uri: fotoPfad(pferd.fotoDatei) }}
+              style={styles.foto}
+              accessible
+              accessibilityLabel={`Foto von ${pferd.name}`}
+            />
+          )}
+          <View style={styles.angaben}>
+            <Text style={styles.name} accessibilityRole="header">
+              {pferd.name}
+            </Text>
+            <Text style={styles.text}>Rasse: {pferd.rasse ?? 'nicht angegeben'}</Text>
+            <Text style={styles.text}>Geburtsjahr: {pferd.geburtsjahr ?? 'nicht angegeben'}</Text>
+          </View>
+          <Knopf
+            text="Pferd bearbeiten"
+            art="neben"
+            onPress={() => router.push({ pathname: '/pferd/formular', params: { id: pferd.id } })}
+          />
+          <Text style={styles.abschnitt} accessibilityRole="header">
+            Verlauf
+          </Text>
+          <Knopf
+            text="+ Eintrag"
+            onPress={() =>
+              router.push({ pathname: '/eintrag/formular', params: { pferdId: pferd.id } })
+            }
+          />
+        </View>
+      }
+      renderItem={({ item }) => (
+        <ListenKarte
+          titel={eintragTitel(item)}
+          untertitel={eintragDetails(item)}
+          onPress={() =>
+            router.push({
+              pathname: '/eintrag/formular',
+              params: { pferdId: pferd.id, id: item.id },
+            })
+          }
         />
       )}
-      <View style={styles.angaben}>
-        <Text style={styles.name} accessibilityRole="header">
-          {pferd.name}
-        </Text>
-        <Text style={styles.text}>Rasse: {pferd.rasse ?? 'nicht angegeben'}</Text>
-        <Text style={styles.text}>Geburtsjahr: {pferd.geburtsjahr ?? 'nicht angegeben'}</Text>
-      </View>
-      <Knopf
-        text="Bearbeiten"
-        art="neben"
-        onPress={() => router.push({ pathname: '/pferd/formular', params: { id: pferd.id } })}
-      />
-      <Knopf text="Pferd löschen" art="gefahr" onPress={() => handleLoeschen(pferd.name)} />
-    </ScrollView>
+      ListEmptyComponent={
+        <LeerHinweis
+          titel="Noch keine Einträge"
+          text="Tippe auf «+ Eintrag», um Training oder Pflege zu erfassen."
+        />
+      }
+      ListFooterComponent={
+        <View style={styles.fuss}>
+          <Knopf text="Pferd löschen" art="gefahr" onPress={() => handleLoeschen(pferd.name)} />
+        </View>
+      }
+    />
   );
 }
 
+function eintragDetails(eintrag: Eintrag): string {
+  const teile = [formatiereDatum(eintrag.datum)];
+  if (eintrag.typ === 'training') {
+    teile.push(`${eintrag.dauerMin} Min.`);
+  } else if (eintrag.faelligAm) {
+    teile.push(`nächstes Datum ${formatiereDatum(eintrag.faelligAm)}`);
+  }
+  if (eintrag.notiz) teile.push(eintrag.notiz);
+  return teile.join(' · ');
+}
+
 const styles = StyleSheet.create({
-  inhalt: { padding: 16, paddingBottom: 48, gap: 16 },
+  inhalt: { padding: 16, paddingBottom: 48, gap: 12 },
+  kopf: { gap: 16 },
+  fuss: { marginTop: 24 },
+  abschnitt: { marginTop: 8, fontSize: 20, fontWeight: '600', color: farben.text },
   foto: { width: '100%', height: 260, borderRadius: 12 },
   angaben: { gap: 6 },
   name: { fontSize: 24, fontWeight: '700', color: farben.text },

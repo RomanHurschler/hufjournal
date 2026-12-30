@@ -51,6 +51,7 @@ function Navigation() {
       <Stack.Screen name="index" options={{ title: 'Meine Pferde' }} />
       <Stack.Screen name="pferd/[id]" options={{ title: 'Pferd' }} />
       <Stack.Screen name="pferd/formular" options={{ title: 'Pferd erfassen' }} />
+      <Stack.Screen name="eintrag/formular" options={{ title: 'Eintrag erfassen' }} />
     </Stack>
   );
 }
