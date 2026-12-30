@@ -1,16 +1,19 @@
 import { useRouter } from 'expo-router';
-import { FlatList, StyleSheet } from 'react-native';
+import { FlatList, StyleSheet, Text } from 'react-native';
 
+import { farben } from '@/components/farben';
 import { Knopf } from '@/components/Knopf';
 import { LeerHinweis } from '@/components/LeerHinweis';
 import { ListenKarte } from '@/components/ListenKarte';
+import { formatiereDatum } from '@/domain/datum';
 import { naechsteFaelligkeit } from '@/domain/faelligkeit';
 import { fotoPfad } from '@/services/fotos';
 import { useJournal } from '@/state/journal-context';
 
 export default function Pferdeuebersicht() {
   const router = useRouter();
-  const { pferde, eintraege } = useJournal();
+  const { pferde, eintraege, entwurf, entwurfProblem } = useJournal();
+  const entwurfPferd = entwurf?.offen ? pferde.find((p) => p.id === entwurf.pferdId) : undefined;
 
   return (
     <FlatList
@@ -26,6 +29,20 @@ export default function Pferdeuebersicht() {
           onPress={() => router.push({ pathname: '/pferd/[id]', params: { id: item.id } })}
         />
       )}
+      ListHeaderComponent={
+        entwurf && entwurfPferd ? (
+          <ListenKarte
+            titel="Offenen Ausritt fortsetzen"
+            untertitel={`${entwurfPferd.name}, ${formatiereDatum(entwurf.datum)}, ${entwurf.startzeit} Uhr`}
+            onPress={() => router.push('/ausritt/formular')}
+          />
+        ) : entwurfProblem === 'laden' ? (
+          <Text style={styles.warnung}>
+            Achtung: Ein angefangener Ausritt konnte nicht gelesen werden. Deine Pferde und
+            Einträge sind nicht betroffen.
+          </Text>
+        ) : undefined
+      }
       ListEmptyComponent={
         <LeerHinweis
           titel="Noch keine Pferde"
@@ -41,4 +58,5 @@ export default function Pferdeuebersicht() {
 
 const styles = StyleSheet.create({
   inhalt: { padding: 16, paddingBottom: 48, gap: 12 },
+  warnung: { fontSize: 16, color: farben.gefahr },
 });

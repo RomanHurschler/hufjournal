@@ -19,7 +19,9 @@ export default function EintragFormular() {
   const { id, pferdId } = useLocalSearchParams<{ id?: string; pferdId: string }>();
   const { pferde, eintraege, eintragSpeichern, eintragLoeschen } = useJournal();
   const pferd = pferde.find((p) => p.id === pferdId);
-  const eintrag = eintraege.find((e) => e.id === id);
+  const gefunden = eintraege.find((e) => e.id === id);
+  // Ausritte haben ein eigenes Formular.
+  const eintrag = gefunden?.typ === 'ausritt' ? undefined : gefunden;
   const training = eintrag?.typ === 'training' ? eintrag : null;
   const pflege = eintrag?.typ === 'pflege' ? eintrag : null;
 

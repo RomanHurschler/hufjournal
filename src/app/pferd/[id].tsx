@@ -1,3 +1,4 @@
+import { randomUUID } from 'expo-crypto';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Alert, FlatList, Image, StyleSheet, Text, View } from 'react-native';
 
@@ -6,11 +7,13 @@ import { farben } from '@/components/farben';
 import { Knopf } from '@/components/Knopf';
 import { LeerHinweis } from '@/components/LeerHinweis';
 import { ListenKarte } from '@/components/ListenKarte';
+import { neuerEntwurf } from '@/domain/ausritt';
 import { eintragTitel } from '@/domain/bezeichnungen';
 import { formatiereDatum } from '@/domain/datum';
 import { naechsteFaelligkeit, neusteZuerst } from '@/domain/faelligkeit';
 import type { Eintrag } from '@/domain/typen';
 import { fotoPfad } from '@/services/fotos';
+import { useAusrittOeffnen } from '@/state/use-ausritt-oeffnen';
 import { useJournal } from '@/state/journal-context';
 
 export default function PferdDetail() {
@@ -18,6 +21,7 @@ export default function PferdDetail() {
   // [id] im Dateinamen ist ein Platzhalter. Der Wert kommt aus der Adresse der Ansicht.
   const { id } = useLocalSearchParams<{ id: string }>();
   const { pferde, eintraege, pferdLoeschen } = useJournal();
+  const ausrittOeffnen = useAusrittOeffnen();
   const pferd = pferde.find((p) => p.id === id);
 
   if (!pferd) {
@@ -96,6 +100,10 @@ export default function PferdDetail() {
               router.push({ pathname: '/eintrag/formular', params: { pferdId: pferd.id } })
             }
           />
+          <Knopf
+            text="+ Ausritt"
+            onPress={() => ausrittOeffnen(neuerEntwurf(randomUUID(), pferd.id))}
+          />
         </View>
       }
       renderItem={({ item }) => (
@@ -103,17 +111,19 @@ export default function PferdDetail() {
           titel={eintragTitel(item)}
           untertitel={eintragDetails(item)}
           onPress={() =>
-            router.push({
-              pathname: '/eintrag/formular',
-              params: { pferdId: pferd.id, id: item.id },
-            })
+            item.typ === 'ausritt'
+              ? router.push({ pathname: '/ausritt/[id]', params: { id: item.id } })
+              : router.push({
+                  pathname: '/eintrag/formular',
+                  params: { pferdId: pferd.id, id: item.id },
+                })
           }
         />
       )}
       ListEmptyComponent={
         <LeerHinweis
           titel="Noch keine Einträge"
-          text="Tippe auf «+ Eintrag», um Training oder Pflege zu erfassen."
+          text="Tippe auf «+ Eintrag» für Training und Pflege oder auf «+ Ausritt»."
         />
       }
       ListFooterComponent={
@@ -129,6 +139,8 @@ function eintragDetails(eintrag: Eintrag): string {
   const teile = [formatiereDatum(eintrag.datum)];
   if (eintrag.typ === 'training') {
     teile.push(`${eintrag.dauerMin} Min.`);
+  } else if (eintrag.typ === 'ausritt') {
+    teile.push(`${eintrag.startzeit} Uhr`, `${eintrag.dauerMin} Min.`);
   } else if (eintrag.faelligAm) {
     teile.push(`nächstes Datum ${formatiereDatum(eintrag.faelligAm)}`);
   }

@@ -177,7 +177,8 @@ type Datenbestand = { version: 1; pferde: Pferd[]; eintraege: Eintrag[] };
 ### Regeln
 
 - **Fälligkeit:** Pro Pferd und Pflegeart zählt nur der neuste Eintrag. Angezeigt wird das früheste `faelligAm` davon. Die Fälligkeit wird berechnet und nicht separat gespeichert.
-- **Startort:** Beim Erfassen wird der aktuelle Standort verwendet, sonst der Ort des ersten Moments.
+- **Startort:** Er wird auf Knopfdruck aus dem aktuellen Standort bestimmt, damit die App den Standort erst abfragt, wenn man ihn braucht. Ohne Startort zählt der Ort des ersten Moments.
+- **Entwurf:** Es gibt höchstens einen offenen Ausritt. Er wird nach jeder Änderung unter einem eigenen Schlüssel gesichert, auch beim Bearbeiten eines bestehenden Ausritts.
 - **Löschen:** Zuerst wird der Datenbestand gespeichert, danach werden die Fotodateien entfernt.
 - **Fotos:** Die Bilddatei wird in den Dokumentordner der App kopiert. Im Datensatz steht nur der Dateiname.
 
@@ -285,3 +286,4 @@ flowchart TD
 | 30.12.2026 | Claude Code (Anthropic) | US1 umgesetzt: Speicherung, State, Validierung, Komponenten und Ansichten für Pferde. Logik mit einem Testskript geprüft | _[von Roman ergänzen]_ |
 | 30.12.2026 | Claude Code (Anthropic) | US2 umgesetzt: Formular, Validierung und Liste für Training und Pflege. Logik mit einem Testskript geprüft | _[von Roman ergänzen]_ |
 | 30.12.2026 | Claude Code (Anthropic) | US3 umgesetzt: Berechnung und Anzeige der nächsten Fälligkeit. Logik mit einem Testskript geprüft | _[von Roman ergänzen]_ |
+| 30.12.2026 | Claude Code (Anthropic) | US4 umgesetzt: Ausritt mit Momenten, Foto, Standort und gesichertem Entwurf. Logik mit einem Testskript geprüft | _[von Roman ergänzen]_ |
