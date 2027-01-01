@@ -62,16 +62,22 @@ export function bestimmeStartort(entwurf: AusrittEntwurf): Ort | null {
 
 type WetterGrundlage = Pick<Ausritt, 'datum' | 'startzeit' | 'startort'>;
 
-/** Bereits geladenes Wetter bleibt, solange Datum, Startzeit und Ort gleich sind. */
+/** Gehört das Wetter noch zum Ausritt? Nur wenn Datum, Startzeit und Ort gleich sind. */
+export function gleicheWetterGrundlage(a: WetterGrundlage, b: WetterGrundlage): boolean {
+  return (
+    a.datum === b.datum &&
+    a.startzeit === b.startzeit &&
+    a.startort?.latitude === b.startort?.latitude &&
+    a.startort?.longitude === b.startort?.longitude
+  );
+}
+
+/** Bereits geladenes Wetter bleibt, solange die Grundlage gleich ist. */
 export function bestimmeWetter(neu: WetterGrundlage, bisher: Ausritt | null): Wetter {
   if (neu.startort === null) return { status: 'nichtVerfuegbar' };
-  const unveraendert =
-    bisher !== null &&
-    bisher.datum === neu.datum &&
-    bisher.startzeit === neu.startzeit &&
-    bisher.startort?.latitude === neu.startort.latitude &&
-    bisher.startort?.longitude === neu.startort.longitude;
-  return unveraendert ? bisher.wetter : { status: 'offen' };
+  return bisher !== null && gleicheWetterGrundlage(neu, bisher)
+    ? bisher.wetter
+    : { status: 'offen' };
 }
 
 export function fotosVonMomenten(momente: { fotoDatei: string | null }[]): string[] {
