@@ -2,7 +2,7 @@
 
 Roman Hurschler · Transferarbeit Mobile Apps I
 
-Das Umgesetzte stammt aus dem Git-Verlauf. Der Code entstand mit Claude Code, siehe [Konzept, Kapitel 10](Konzept_HufJournal.md).
+Das Umgesetzte stammt aus dem Git-Verlauf. Angaben zum KI-Einsatz: [Konzept, Kapitel 10](Konzept_HufJournal.md)
 
 ## Mittwoch, 30.12.2026
 
