@@ -238,7 +238,7 @@ flowchart TD
 | Ansichten | Anzeigen, Eingaben annehmen | `index.tsx`, `pferd/[id].tsx` |
 | Komponenten | Mehrfach verwendete Bausteine | `Karte`, `FormularFeld`, `AuswahlChips`, `ListenKarte`, `LeerHinweis` |
 | State | Daten für alle Ansichten, Laden und Speichern auslösen | `journal-context.tsx` |
-| Fachlogik | Prüfen und Berechnen, ohne UI | `validierung.ts`, `faelligkeit.ts`, `karte.ts` |
+| Fachlogik | Prüfen und Berechnen, ohne UI | `validierung.ts`, `faelligkeit.ts`, `karte.ts`, `wetter.ts` |
 | Dienste | Speicher, Fotos, Standort, Wetter | `store.ts`, `fotos.ts`, `standort.ts`, `wetter.ts` |
 
 **Ablauf beim Speichern:** Eingaben prüfen → speichern → erst bei Erfolg State aktualisieren und bestätigen. Bei einem Fehler bleibt das Formular ausgefüllt.
@@ -251,7 +251,7 @@ flowchart TD
 - Limit: 600 Abfragen pro Minute und 10'000 pro Tag. Pro Ausritt braucht es normalerweise eine.
 - Lizenz CC BY 4.0: Die App nennt Open-Meteo als Quelle.
 - Abfrage der Stundenwerte (`hourly`) mit `start_date` und `end_date` des Ausritts, nicht `current`
-- Übertragen werden nur Koordinaten und Datum, keine Angaben zu Person oder Pferd.
+- Übertragen werden nur Datum und auf zwei Nachkommastellen (rund 1 km) gerundete Koordinaten, keine Angaben zu Person oder Pferd.
 
 **Kamera** (`expo-image-picker`): Foto zu Pferd und Moment.
 
@@ -289,3 +289,4 @@ flowchart TD
 | 30.12.2026 | Claude Code (Anthropic) | US4 umgesetzt: Ausritt mit Momenten, Foto, Standort und gesichertem Entwurf. Logik mit einem Testskript geprüft | _[von Roman ergänzen]_ |
 | 30.12.2026 | Claude Code (Anthropic) | Oberfläche auf Romans Wunsch übersichtlicher gestaltet: Karten, Symbole, zuklappbare Bereiche | _[von Roman ergänzen]_ |
 | 1.1.2027 | Claude Code (Anthropic) | US5 umgesetzt: Karte mit Markern und Linie in der Ausritt-Ansicht. Logik mit einem Testskript geprüft | _[von Roman ergänzen]_ |
+| 1.1.2027 | Claude Code (Anthropic) | US6 umgesetzt: Wetter bei Open-Meteo abrufen, nachladen und anzeigen. Logik mit einem Testskript und der echten API geprüft | _[von Roman ergänzen]_ |

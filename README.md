@@ -6,7 +6,7 @@ Anforderungen, Datenmodell und Architektur: [docs/Konzept_HufJournal.md](docs/Ko
 
 ## Stand
 
-US1 (Pferde verwalten), US2 (Training und Pflege erfassen), US3 (Verlauf und Fälligkeit), US4 (Ausritt mit Momenten) und US5 (Ausritt auf der Karte) sind umgesetzt. Es folgt US6.
+US1 (Pferde verwalten), US2 (Training und Pflege erfassen), US3 (Verlauf und Fälligkeit), US4 (Ausritt mit Momenten), US5 (Ausritt auf der Karte) und US6 (Wetter zum Ausritt) sind umgesetzt.
 
 ## Voraussetzungen
 
@@ -28,4 +28,5 @@ TypeScript prüfen: `npm run typecheck`
 
 ## Bekannte Einschränkungen
 
+- Für Ausritte, die mehr als rund 90 Tage zurückliegen, gibt es kein Wetter. Open-Meteo liefert über die verwendete Schnittstelle keine älteren Werte.
 - Haupttestplattform ist iOS. Die App wird auch für Android gebaut, dort aber nicht getestet, weil kein Gerät vorhanden ist.
