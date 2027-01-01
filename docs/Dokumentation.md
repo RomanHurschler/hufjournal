@@ -27,6 +27,14 @@ Alle sechs User Stories sind im Code umgesetzt: Pferde verwalten, Training und P
 
 Die TypeScript-Prüfung, Expo Doctor (20 von 20 Prüfungen) und das Erstellen der Bundles für iOS und Android liefen am 1.1.2027 ohne Fehler. Die Tests auf dem iPhone stehen im [Testprotokoll](Testprotokoll.md).
 
+### Wichtigste Entscheide
+
+- **Speicherung:** localStorage mit einem JSON-Bestand, weil die App ohne Empfang funktionieren muss und die Datenmenge klein ist.
+- **Navigation:** Expo Router, weil die Struktur der Ansichten direkt an den Dateien in `src/app` ablesbar ist.
+- **Weg auf der Karte:** Die Momente werden verbunden statt per GPS aufgezeichnet, weil der Nutzen bei den Momenten liegt und der Akku geschont wird.
+
+Der Vergleich der Varianten steht im [Konzept, Kapitel 6](Konzept_HufJournal.md).
+
 ## 3. Bedienablauf
 
 <!-- Screenshot einfügen: Bild in docs/bilder/ ablegen und den Platzhalter ersetzen durch

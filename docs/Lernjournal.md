@@ -13,6 +13,8 @@ Das Umgesetzte stammt aus dem Git-Verlauf. Der Code entstand mit Claude Code, si
 - US1 bis US4: Pferde, Training und Pflege, Fälligkeit, Ausritt mit Momenten
 - Oberfläche mit Karten, Symbolen und zuklappbaren Bereichen überarbeitet
 
+**Abweichung vom Ideensteckbrief:** Der Steckbrief ging von Android als Testgerät aus. Getestet wird auf dem iPhone.
+
 | Commit | Inhalt |
 |---|---|
 | `785f392` | Add initial README for HufJournal project |
