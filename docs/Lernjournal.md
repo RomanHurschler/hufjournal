@@ -36,11 +36,11 @@ Das Umgesetzte stammt aus dem Git-Verlauf. Angaben zum KI-Einsatz: [Konzept, Kap
 
 **Persönlich**
 
-- **Arbeitszeit:** _[von Roman ergänzen]_ Wie lange hast du gearbeitet?
-- **Mein Anteil:** _[von Roman ergänzen]_ Was hast du selbst entschieden, geprüft oder angepasst?
-- **Schwierigkeiten:** _[von Roman ergänzen]_ Was hat nicht auf Anhieb geklappt, und wie hast du es gelöst?
+- **Arbeitszeit:** ca. 2.5 Stunden
+- **Mein Anteil:** Testgerät auf iPhone festgelegt, die Oberfläche übersichtlicher gestalten lassen.
+- **Schwierigkeiten:** Die Anmeldung im Codespace klappte nicht auf Anhieb. Gelöst mit dem Link aus dem Terminal. Später fehlte nach «git pull» eine Datei, weil ich lokal auf einem anderen Branch war. Mit «git switch main» war sie da.
 - **Gelernt:** _[von Roman ergänzen]_ Welches Konzept kannst du jetzt erklären, z. B. Context, Validierung oder den gesicherten Entwurf?
-- **Nächster Schritt:** _[von Roman ergänzen]_ Was hast du dir für den nächsten Arbeitstag vorgenommen?
+- **Nächster Schritt:** Karte und Wetter umsetzen.
 
 ## Freitag, 1.1.2027
 
@@ -60,11 +60,11 @@ Das Umgesetzte stammt aus dem Git-Verlauf. Angaben zum KI-Einsatz: [Konzept, Kap
 
 **Persönlich**
 
-- **Arbeitszeit:** _[von Roman ergänzen]_ Wie lange hast du gearbeitet?
-- **Mein Anteil:** _[von Roman ergänzen]_ Was hast du selbst entschieden, geprüft oder angepasst?
+- **Arbeitszeit:** ca. 1.5 Stunden
+- **Mein Anteil:** Stand mit den Vorgaben abgeglichen und die Dokumentation aufbauen lassen.
 - **Schwierigkeiten:** _[von Roman ergänzen]_ Was hat nicht auf Anhieb geklappt, und wie hast du es gelöst?
 - **Gelernt:** _[von Roman ergänzen]_ Welches Konzept kannst du jetzt erklären, z. B. Kartenausschnitt, API-Abfrage oder useEffect?
-- **Nächster Schritt:** _[von Roman ergänzen]_ Was hast du dir für den nächsten Arbeitstag vorgenommen?
+- **Nächster Schritt:** Testfälle auf dem iPhone durchführen und Nutzertest dokumentieren.
 
 ## Vorlage für weitere Arbeitstage
 

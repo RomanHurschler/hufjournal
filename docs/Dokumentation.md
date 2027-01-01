@@ -122,8 +122,8 @@ Weitere Einschränkungen aus den Tests: _[von Roman ergänzen]_ Welche Fehler ha
 ## 6. Persönliche Reflexion
 
 - **Gut gelungen:** _[von Roman ergänzen]_ Worauf bist du stolz und warum?
-- **Schwierig:** _[von Roman ergänzen]_ Wo bist du hängen geblieben und wie ging es weiter?
+- **Schwierig:** Am meisten aufgehalten hat mich die Einrichtung, nicht die App selbst: Codespace, Anmeldungen und Git-Branches mussten zuerst zusammenspielen.
 - **Gelernt:** _[von Roman ergänzen]_ Was kannst du jetzt, das du vorher nicht konntest?
 - **Arbeit mit KI:** _[von Roman ergänzen]_ Wo hat sie geholfen, wo musstest du korrigieren, und wie hast du sichergestellt, dass du den Code verstehst?
 - **Planung:** _[von Roman ergänzen]_ Hat der Zeitplan gestimmt?
-- **Nächstes Mal:** _[von Roman ergänzen]_ Was würdest du anders machen, und wie ginge es mit der App weiter?
+- **Nächstes Mal:** Ich würde früher beginnen und nach jeder User Story sofort auf dem iPhone testen und das Ergebnis aufschreiben, statt das Testprotokoll am Schluss nachzuholen.
