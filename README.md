@@ -6,7 +6,7 @@ Anforderungen, Datenmodell und Architektur: [docs/Konzept_HufJournal.md](docs/Ko
 
 ## Stand
 
-US1 (Pferde verwalten), US2 (Training und Pflege erfassen), US3 (Verlauf und Fälligkeit) und US4 (Ausritt mit Momenten) sind umgesetzt. Es folgen US5 und US6.
+US1 (Pferde verwalten), US2 (Training und Pflege erfassen), US3 (Verlauf und Fälligkeit), US4 (Ausritt mit Momenten) und US5 (Ausritt auf der Karte) sind umgesetzt. Es folgt US6.
 
 ## Voraussetzungen
 

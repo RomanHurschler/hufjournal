@@ -1,6 +1,7 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { AusrittKarte } from '@/components/AusrittKarte';
 import { farben } from '@/components/farben';
 import { Karte } from '@/components/Karte';
 import { KopfKnopf, Knopf } from '@/components/Knopf';
@@ -9,6 +10,7 @@ import { MomentKarte } from '@/components/MomentKarte';
 import { entwurfAusAusritt } from '@/domain/ausritt';
 import { boeden, eintragTitel, gangarten, verhaltensarten } from '@/domain/bezeichnungen';
 import { formatiereDatum } from '@/domain/datum';
+import { nachZeit } from '@/domain/karte';
 import { useJournal } from '@/state/journal-context';
 import { useAusrittOeffnen } from '@/state/use-ausritt-oeffnen';
 
@@ -84,13 +86,17 @@ export default function AusrittDetail() {
         {ausritt.notiz !== '' && <Text style={styles.notiz}>{ausritt.notiz}</Text>}
       </Karte>
 
+      <Karte titel="Karte">
+        <AusrittKarte momente={ausritt.momente} />
+      </Karte>
+
       <Text style={styles.titel} accessibilityRole="header">
         Momente
       </Text>
       {ausritt.momente.length === 0 ? (
         <Text style={styles.label}>Zu diesem Ausritt gibt es keine Momente.</Text>
       ) : (
-        ausritt.momente.map((moment) => (
+        nachZeit(ausritt.momente).map((moment) => (
           <Karte key={moment.id}>
             <MomentKarte moment={moment} />
           </Karte>
