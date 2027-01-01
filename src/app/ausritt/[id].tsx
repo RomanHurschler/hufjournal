@@ -7,6 +7,7 @@ import { Karte } from '@/components/Karte';
 import { KopfKnopf, Knopf } from '@/components/Knopf';
 import { LeerHinweis } from '@/components/LeerHinweis';
 import { MomentKarte } from '@/components/MomentKarte';
+import { WetterAnzeige } from '@/components/WetterAnzeige';
 import { entwurfAusAusritt } from '@/domain/ausritt';
 import { boeden, eintragTitel, gangarten, verhaltensarten } from '@/domain/bezeichnungen';
 import { formatiereDatum } from '@/domain/datum';
@@ -84,6 +85,10 @@ export default function AusrittDetail() {
           ))}
         </View>
         {ausritt.notiz !== '' && <Text style={styles.notiz}>{ausritt.notiz}</Text>}
+      </Karte>
+
+      <Karte titel="Wetter">
+        <WetterAnzeige ausritt={ausritt} />
       </Karte>
 
       <Karte titel="Karte">
