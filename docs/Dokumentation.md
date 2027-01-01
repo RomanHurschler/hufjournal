@@ -126,4 +126,4 @@ Weitere Einschränkungen aus den Tests: _[von Roman ergänzen]_ Welche Fehler ha
 - **Gelernt:** _[von Roman ergänzen]_ Was kannst du jetzt, das du vorher nicht konntest?
 - **Arbeit mit KI:** _[von Roman ergänzen]_ Wo hat sie geholfen, wo musstest du korrigieren, und wie hast du sichergestellt, dass du den Code verstehst?
 - **Planung:** _[von Roman ergänzen]_ Hat der Zeitplan gestimmt?
-- **Nächstes Mal:** Ich würde früher beginnen und nach jeder User Story sofort auf dem iPhone testen und das Ergebnis aufschreiben, statt das Testprotokoll am Schluss nachzuholen.
+- **Nächstes Mal:** Ich habe US1 bis US4 direkt nach dem Umsetzen auf dem iPhone getestet, die Ergebnisse aber nicht aufgeschrieben. Nächstes Mal führe ich das Testprotokoll von Anfang an mit.

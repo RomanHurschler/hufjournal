@@ -31,6 +31,7 @@ Die Kriterien stehen im [Konzept, Kapitel 2](Konzept_HufJournal.md). Die Testdat
 | T12 | Ausritt ohne Empfang speichern, Wetter später laden | 6.2, 6.3 | Fehlerfall | | |
 | T13 | Grösste Schrift | 6.6 (Auftrag) | Accessibility | | |
 | T14 | Bedienung mit VoiceOver | 6.6 (Auftrag) | Accessibility | | |
+| T15 | Ausritt auf der Karte | 5.1, 5.2 | normal | | |
 
 ## Testfälle
 
@@ -221,6 +222,22 @@ Danach die Berechtigung wieder einschalten.
 3. Einen Ausritt mit Wetter, Karte und Momenten durchgehen
 
 **Erwartet:** Alle Knöpfe und Felder haben eine verständliche Beschriftung, die Reihenfolge ist logisch. Die Fehlermeldung wird vorgelesen. Die Momente sind auch ohne die Karte verständlich.
+
+| Ergebnis | Status | Datum |
+|---|---|---|
+| | | |
+
+### T15 – Ausritt auf der Karte
+
+**Voraussetzung:** Standort für Expo Go erlaubt, Internetverbindung
+
+1. Bei einem Pferd «Ausritt» antippen
+2. Eine Notiz schreiben, «Aktuellen Ort speichern» eingeschaltet lassen und «Moment hinzufügen» antippen
+3. Ein paar hundert Meter weitergehen und einen zweiten Moment hinzufügen
+4. Die Dauer eingeben und «Ausritt speichern» antippen
+5. Den Abschnitt «Karte» ansehen und beide Marker antippen
+
+**Erwartet:** Beide Momente erscheinen als Marker am richtigen Ort, beim Antippen stehen Uhrzeit und Notiz. Eine Linie verbindet sie in zeitlicher Reihenfolge. Darunter steht, dass die Linie nur den ungefähren Weg zeigt.
 
 | Ergebnis | Status | Datum |
 |---|---|---|
