@@ -1,6 +1,6 @@
 # HufJournal – Anforderungen und Konzept
 
-Roman Hurschler · Transferarbeit Mobile Apps I · Teilaufgabe 2 · Entwurf vom 30.12.2026
+Roman Hurschler · Transferarbeit Mobile Apps I · Teilaufgabe 2 · Stand vom 1.1.2027
 
 ## 1. Ausgangslage
 
@@ -220,6 +220,21 @@ type Datenbestand = { version: 1; pferde: Pferd[]; eintraege: Eintrag[] };
 
 ## 7. Architektur
 
+### Herleitung aus den Anforderungen
+
+| Anforderung | Folge für die Architektur |
+|---|---|
+| Kein sicherer Empfang im Stall und unterwegs (Kapitel 1, 6.2) | Alle Daten liegen lokal auf dem Gerät. Nur Karte und Wetter brauchen das Netz, das Wetter wird nachgeladen |
+| Änderungen sind sofort überall sichtbar (1.4, 3.2) | Ein gemeinsamer State (`journal-context.tsx`) statt eigener Daten pro Ansicht |
+| Ein Pferd mit allen Einträgen löschen (1.5) | Ein Bestand unter einem Schlüssel, der in einem Schritt gespeichert wird |
+| Lade- und Speicherfehler zeigen, nichts überschreiben (1.8, 2.6) | Zuerst speichern, dann den State aktualisieren. Nach einem Ladefehler ist das Speichern gesperrt |
+| Die App kann unterwegs beendet werden (4.6) | Der Entwurf hat einen eigenen Schlüssel und wird nach jeder Änderung gesichert |
+| Kamera oder Standort können abgelehnt werden (4.3–4.5) | Eigene Dienste, die jeden Ausgang als Ergebnis melden. Die Ansicht entscheidet, was sie zeigt |
+| Klare Regeln für Eingaben und Fälligkeit (1.1, 2.2–2.4, 3.4) | Fachlogik ohne UI in `src/domain`, dadurch einzeln prüfbar |
+| Gleiche Bedienung in allen Ansichten, Accessibility (3.3) | Gemeinsame Komponenten mit Beschriftung, Kontrast und grossen Tippflächen |
+
+### Schichten
+
 ```mermaid
 flowchart TD
   A[Ansichten<br/>src/app] --> B[Komponenten<br/>src/components]
@@ -275,18 +290,23 @@ flowchart TD
 - Open-Meteo: https://open-meteo.com/en/docs und https://open-meteo.com/en/terms
 - Expo, Karte: https://docs.expo.dev/versions/latest/sdk/map-view/
 - Expo, Kamera und Standort: https://docs.expo.dev/versions/v58.0.0/sdk/imagepicker/ und https://docs.expo.dev/versions/v58.0.0/sdk/location/
+- Karte, Marker und Linie: https://github.com/react-native-maps/react-native-maps
+- Symbole: Material Community Icons über `@expo/vector-icons`
 - Expo-Vorlage `default@sdk-58` als Grundlage für Konfiguration und Platzhalter-Icons
+
+Vergleich mit dem Kurs-Repository am 1.1.2027 (Stand `d3482ab`): Ein zeilenweiser Vergleich von `src` fand keine wörtlich übernommenen Abschnitte. _[von Roman ergänzen]_ Dienten Kursbeispiele als Vorlage, z. B. MyJournal für den Aufbau von `journal-context.tsx`?
 
 ### KI-Einsatz
 
 | Datum | Werkzeug | Zweck | Eigene Prüfung und Anpassungen |
 |---|---|---|---|
-| 30.12.2026 | Claude (Anthropic) | Entwurf dieses Konzepts | _[von Roman ergänzen]_ |
-| 30.12.2026 | Claude Code (Anthropic) | Expo-Projekt und Codespace-Konfiguration aufgesetzt, Testseite für Kamera, Standort und Karte erstellt | _[von Roman ergänzen]_ |
-| 30.12.2026 | Claude Code (Anthropic) | US1 umgesetzt: Speicherung, State, Validierung, Komponenten und Ansichten für Pferde. Logik mit einem Testskript geprüft | _[von Roman ergänzen]_ |
-| 30.12.2026 | Claude Code (Anthropic) | US2 umgesetzt: Formular, Validierung und Liste für Training und Pflege. Logik mit einem Testskript geprüft | _[von Roman ergänzen]_ |
-| 30.12.2026 | Claude Code (Anthropic) | US3 umgesetzt: Berechnung und Anzeige der nächsten Fälligkeit. Logik mit einem Testskript geprüft | _[von Roman ergänzen]_ |
-| 30.12.2026 | Claude Code (Anthropic) | US4 umgesetzt: Ausritt mit Momenten, Foto, Standort und gesichertem Entwurf. Logik mit einem Testskript geprüft | _[von Roman ergänzen]_ |
-| 30.12.2026 | Claude Code (Anthropic) | Oberfläche auf Romans Wunsch übersichtlicher gestaltet: Karten, Symbole, zuklappbare Bereiche | _[von Roman ergänzen]_ |
-| 1.1.2027 | Claude Code (Anthropic) | US5 umgesetzt: Karte mit Markern und Linie in der Ausritt-Ansicht. Logik mit einem Testskript geprüft | _[von Roman ergänzen]_ |
-| 1.1.2027 | Claude Code (Anthropic) | US6 umgesetzt: Wetter bei Open-Meteo abrufen, nachladen und anzeigen. Logik mit einem Testskript und der echten API geprüft | _[von Roman ergänzen]_ |
+| 30.12.2026 | Claude (Anthropic) | Entwurf dieses Konzepts | _[von Roman ergänzen]_ Was hast du geprüft, geändert oder verworfen? |
+| 30.12.2026 | Claude Code (Anthropic) | Expo-Projekt und Codespace-Konfiguration aufgesetzt, Testseite für Kamera, Standort und Karte erstellt | _[von Roman ergänzen]_ Lief die Testseite auf dem iPhone, und was hast du ausprobiert? |
+| 30.12.2026 | Claude Code (Anthropic) | US1 umgesetzt: Speicherung, State, Validierung, Komponenten und Ansichten für Pferde. Logik mit einem Testskript geprüft | _[von Roman ergänzen]_ Welche Kriterien hast du getestet, und kannst du das Speichern erklären? |
+| 30.12.2026 | Claude Code (Anthropic) | US2 umgesetzt: Formular, Validierung und Liste für Training und Pflege. Logik mit einem Testskript geprüft | _[von Roman ergänzen]_ Welche falschen Eingaben hast du ausprobiert? |
+| 30.12.2026 | Claude Code (Anthropic) | US3 umgesetzt: Berechnung und Anzeige der nächsten Fälligkeit. Logik mit einem Testskript geprüft | _[von Roman ergänzen]_ Mit welchen Daten hast du die Fälligkeit nachgerechnet? |
+| 30.12.2026 | Claude Code (Anthropic) | US4 umgesetzt: Ausritt mit Momenten, Foto, Standort und gesichertem Entwurf. Logik mit einem Testskript geprüft | _[von Roman ergänzen]_ Was hast du bei Ablehnung und Abbruch beobachtet? |
+| 30.12.2026 | Claude Code (Anthropic) | Oberfläche auf Romans Wunsch übersichtlicher gestaltet: Karten, Symbole, zuklappbare Bereiche | _[von Roman ergänzen]_ Was hat dich vorher gestört, und passt es jetzt? |
+| 1.1.2027 | Claude Code (Anthropic) | US5 umgesetzt: Karte mit Markern und Linie in der Ausritt-Ansicht. Logik mit einem Testskript geprüft | _[von Roman ergänzen]_ Stimmten Marker, Linie und Reihenfolge mit dem Ausritt überein? |
+| 1.1.2027 | Claude Code (Anthropic) | US6 umgesetzt: Wetter bei Open-Meteo abrufen, nachladen und anzeigen. Logik mit einem Testskript und der echten API geprüft | _[von Roman ergänzen]_ Hast du das Wetter mit einer anderen Quelle verglichen und ohne Empfang getestet? |
+| 1.1.2027 | Claude Code (Anthropic) | Dokumentation, Testprotokoll und Lernjournal vorbereitet, Konzept und README ergänzt, Code mit dem Kurs-Repository verglichen | _[von Roman ergänzen]_ Welche Aussagen hast du geprüft und angepasst? |
